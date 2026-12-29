@@ -1,0 +1,17 @@
+{
+  "title": "Houses in 3D",
+  "models": [
+    {
+      "id": "carolina-surf",
+      "name": "Carolina Surf",
+      "about": "A 22-bedroom house on the ocean. Walk through every room, ride the elevator, go down to the beach.",
+      "poster": "assets/poster.jpg"
+    },
+    {
+      "id": "hammel",
+      "name": "Deck roof",
+      "about": "A house by the water with a deck. Fly around it and switch between before and after the new deck roof.",
+      "poster": "assets/poster.jpg"
+    }
+  ]
+}
