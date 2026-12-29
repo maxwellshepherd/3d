@@ -10,7 +10,7 @@ You need Linux or WSL, Python 3.10 or newer, Node (tests only) and, for the fina
 cp -r models/starter models/cabin
 ```
 
-Change `id` in `models/cabin/model.js`, the title in `index.html`, the names in `manifest.webmanifest`, and add an entry to `models.json`. Which world the model gets:
+Change `id` in `models/cabin/model.js`, the title in `index.html`, the names in `manifest.webmanifest`, and add an entry to `models.json` (`"listed": false` keeps a model off the home page). Which world the model gets:
 
 | The model is | `World` in model.js | In scene.py |
 |---|---|---|

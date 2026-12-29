@@ -8,7 +8,7 @@ const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
  * Any time of day may override these numbers with `room: {...}` in the model's times.
  */
 export const ROOM_LIGHT = {
-  /** mean light on walls and floor that rooms are brought to (about 3 is a white wall at the edge of glare) */ level: 2,
+  /** mean light on walls and floor that rooms are brought to (2.6: white walls like a photo by day; about 1 is cosy by lamp light) */ level: 2.6,
   /** 1: all rooms equally bright, 0: as dark as they are */ pull: 0.82,
   /** strength of the lamps against daylight. null: lampGain of the time of day */ lamp: null,
   /** the most that is added to a dark room */ max: 60,
@@ -59,11 +59,11 @@ export function roomLight(w, { room, atlas, S, state, lit, metal, D, inst }) {
     baked: dirs ? DIRECTION(shine) : '',
     sum: 'e0*uSkyL+e1*uSunL+mix(vec3(dot(e2,vec3(.2126,.7152,.0722))),e2,uWarm)*uLampL',
     // 1. the balance of the other room on the far side of a door; 2. less tint; 3. a soft shoulder, so that walls beside windows keep their structure
-    after: `${pair ? 'lmE*=mix(1.,uG2,vSd);' : ''} { float L=max(dot(lmE,vec3(.2126,.7152,.0722)),1e-5); lmE=mix(vec3(L),lmE,${colour.toFixed(2)}); lmE*=pow(1.+pow(L*.27,3.),-.33333); lmO=clamp(L*.42,.05,1.); }${
+    after: `${pair ? 'lmE*=mix(1.,uG2,clamp(vSd,0.,1.));' : ''} { float L=max(dot(lmE,vec3(.2126,.7152,.0722)),1e-5); lmE=mix(vec3(L),lmE,${colour.toFixed(2)}); lmE*=pow(1.+pow(L*.27,3.),-.33333); lmO=clamp(L*.42,.05,1.); }${
       shine
         ? `
 #if defined( RE_Direct )
- if(sK>0.){ PhysicalMaterial sm=material; sm.roughness=max(material.roughness,.26); reflectedLight.directSpecular+=lmE*sK*BRDF_GGX(sL,geometryViewDir,normal,sm); }
+ if(sK>0.){ PhysicalMaterial sm=material; sm.roughness=max(material.roughness,.26); reflectedLight.directSpecular+=lmE*sK*saturate(dot(normal,sL))*BRDF_GGX(sL,geometryViewDir,normal,sm); }
 #endif
 `
         : ''

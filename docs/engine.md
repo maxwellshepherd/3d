@@ -57,7 +57,7 @@ The full page with bar, panels, tour and sound is one call: `open(model)` from `
 
 Also there: `scene`, `camera`, `renderer`, `composer`, `collider` (a mesh with a bounding-volume tree, good for physics), `u` (uniforms shared by all shaders).
 
-Events: `teleport`, `modechange`, `timechange`, `detail`, `lights`, `streamed`, `contextlost`; with states `statechange`; with rooms `roomchange`, `door`, `elevator`, `elevatorpanel`, `screen`, `sit`, `stand`, `cutwait`, `cutchange`.
+Events: `teleport`, `modechange`, `timechange`, `detail`, `lights`, `streaming`, `streamed`, `lightened`, `contextlost`; with states `statechange`, `statesettled`; in the garden `move`, `umbrella`, `fire`; with rooms `roomchange`, `door`, `elevator`, `elevatorpanel`, `screen`, `sit`, `stand`, `cutwait`, `cutchange`.
 
 ### Outdoors: `LayeredWorld`
 

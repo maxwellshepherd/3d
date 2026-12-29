@@ -1,0 +1,2 @@
+{ "name": "Garden studio", "short_name": "Studio", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "background_color": "#8fa7b5", "theme_color": "#23465c",
+  "icons": [ { "src": "assets/icon192.png", "sizes": "192x192", "type": "image/png" }, { "src": "assets/icon512.png", "sizes": "512x512", "type": "image/png" } ] }

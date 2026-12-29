@@ -12,6 +12,13 @@
       "name": "Deck roof",
       "about": "A house by the water with a deck. Fly around it and switch between before and after the new deck roof.",
       "poster": "assets/poster.jpg"
+    },
+    {
+      "id": "starter",
+      "name": "Starter",
+      "about": "A small studio house with a garden, made with the kit. Copy it to begin a new model.",
+      "poster": "assets/poster.jpg",
+      "listed": false
     }
   ]
 }

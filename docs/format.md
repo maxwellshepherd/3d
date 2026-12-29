@@ -71,7 +71,7 @@ Three layers per atlas and state, all without the colour of the surface:
 
 Stored as sRGB of `value / range`. `lm.json`: `{ range: { sky, sun, lamp }, rangeBy: { room: {…} }, dirScale, maps: [names] }`; rooms can have ranges of their own because they are much darker than the garden.
 
-`dday` (sky and sun together) and `dlamp` hold where the light comes from, for indoor surfaces: linear, `value × dirScale` = how much brighter than average the surface would be if it faced direction 1, 2 or 3. The directions are the three usual ones round the normal, `(√⅔, 0, √⅓)`, `(−√⅙, ±√½, √⅓)`, in the frame of the light map.
+`dday` (sky and sun together) and `dlamp` hold where the light comes from, for indoor surfaces: linear, `value × dirScale` = how much brighter than average the surface would be if it faced direction 1, 2 or 3. The directions are the three usual ones round the normal, `(√⅔, 0, √⅓)`, `(−√⅙, ±√½, √⅓)`, in the frame of the light map: x where u grows, y where v **falls**, z the normal.
 
 Charts of the light map need a guard band of at least 2 texels filled from their edge, or dark lines appear at seams.
 

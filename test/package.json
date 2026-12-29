@@ -1,0 +1,9 @@
+{
+  "name": "3d-tests",
+  "private": true,
+  "type": "module",
+  "description": "Compares the old and new versions of the viewers: shaders, scene, picture, movement, speed",
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

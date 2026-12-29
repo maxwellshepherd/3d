@@ -1,0 +1,1285 @@
+{
+ "hammel": {
+  "shaders": {
+   "high": {
+    "materials": 667,
+    "sources": 65,
+    "programs": 196,
+    "sharedKeyDifferentSource": 3,
+    "exposure": {
+     "day, before, garden": 1.0998338874575562,
+     "day, before, lounge": 1.0998338874575562,
+     "day, before, dock": 1.0998338874575562,
+     "day, after, garden": 1.0998338874575562,
+     "day, after, lounge": 2.1556744194168105,
+     "day, after, dock": 1.0998338874575562,
+     "sunrise, before, garden": 1.1198308672295116,
+     "sunrise, before, lounge": 1.1198308672295116,
+     "sunrise, before, dock": 1.1198308672295116,
+     "sunrise, after, garden": 1.1198308672295116,
+     "sunrise, after, lounge": 1.5149071971880836,
+     "sunrise, after, dock": 1.1198308672295116,
+     "sunset, before, garden": 1.9996979771955565,
+     "sunset, before, lounge": 1.9996979771955565,
+     "sunset, before, dock": 1.9996979771955565,
+     "sunset, after, garden": 1.9996979771955565,
+     "sunset, after, lounge": 2.26365811018537,
+     "sunset, after, dock": 1.9996979771955565,
+     "night, before, garden": 2.2996526737748897,
+     "night, before, lounge": 2.2996526737748897,
+     "night, before, dock": 2.2996526737748897,
+     "night, after, garden": 2.2996526737748897,
+     "night, after, lounge": 1.9685026887513057,
+     "night, after, dock": 2.2996526737748897,
+     "day, classic": 2.4143553497468275,
+     "sunrise, classic": 1.6966960608506538,
+     "sunset, classic": 2.535297083407615,
+     "night, classic": 2.204723011401463,
+     "shaded yard": 2.107837491088073,
+     "bird's-eye": 1.0998338874575562
+    }
+   }
+  },
+  "scene": {
+   "sides": [
+    "old",
+    "old"
+   ],
+   "quality": "high",
+   "garden, before": {
+    "meshes": [
+     2306,
+     2306
+    ],
+    "differ": 0,
+    "only": [
+     0,
+     0
+    ]
+   },
+   "lounge, after, night": {
+    "meshes": [
+     2306,
+     2306
+    ],
+    "differ": 0,
+    "only": [
+     0,
+     0
+    ]
+   },
+   "things": [
+    356,
+    356
+   ],
+   "thingDiffs": 0
+  },
+  "walk": {
+   "steps": 3885,
+   "scenarios": {
+    "guided tour, all of it": 2821,
+    "leaving the tour": 760,
+    "leaving the tour, flying": 304
+   }
+  },
+  "pixels": {
+   "views": 119,
+   "noise": {
+    "equal": 118,
+    "max": 1,
+    "mean": 3.616898148148148e-7,
+    "over2": 0,
+    "over8": 0
+   },
+   "high": {
+    "before day garden": {
+     "calls": 936,
+     "tris": 7143424
+    },
+    "before day lounge": {
+     "calls": 719,
+     "tris": 5379901
+    },
+    "before day dining": {
+     "calls": 965,
+     "tris": 6150165
+    },
+    "before day skylights": {
+     "calls": 753,
+     "tris": 4914789
+    },
+    "before day upper": {
+     "calls": 957,
+     "tris": 5668916
+    },
+    "before day patio": {
+     "calls": 709,
+     "tris": 5891716
+    },
+    "before day firepit": {
+     "calls": 437,
+     "tris": 6402981
+    },
+    "before day pavilion": {
+     "calls": 1041,
+     "tris": 8789495
+    },
+    "before day bay": {
+     "calls": 347,
+     "tris": 2870666
+    },
+    "before day dock": {
+     "calls": 899,
+     "tris": 3092792
+    },
+    "before day entrance": {
+     "calls": 704,
+     "tris": 5455372
+    },
+    "before day frontdoor": {
+     "calls": 1006,
+     "tris": 6538087
+    },
+    "before day roof from the air": {
+     "calls": 805,
+     "tris": 4516363
+    },
+    "before day roof from far": {
+     "calls": 690,
+     "tris": 2396804
+    },
+    "before day roof seam": {
+     "calls": 754,
+     "tris": 5631422
+    },
+    "before day gable": {
+     "calls": 892,
+     "tris": 7527489
+    },
+    "before day ceiling": {
+     "calls": 1102,
+     "tris": 8602261
+    },
+    "before day street side": {
+     "calls": 783,
+     "tris": 5525879
+    },
+    "before day neighbours": {
+     "calls": 416,
+     "tris": 4048374
+    },
+    "before day garden wall": {
+     "calls": 587,
+     "tris": 5886104
+    },
+    "before day orbit": {
+     "calls": 788,
+     "tris": 2541981
+    },
+    "after day garden": {
+     "calls": 948,
+     "tris": 7129109
+    },
+    "after day lounge": {
+     "calls": 734,
+     "tris": 5374392
+    },
+    "after day dining": {
+     "calls": 974,
+     "tris": 6140527
+    },
+    "after day skylights": {
+     "calls": 756,
+     "tris": 4918587
+    },
+    "after day upper": {
+     "calls": 965,
+     "tris": 5658259
+    },
+    "after day patio": {
+     "calls": 709,
+     "tris": 5891716
+    },
+    "after day firepit": {
+     "calls": 437,
+     "tris": 6402981
+    },
+    "after day pavilion": {
+     "calls": 1049,
+     "tris": 8769355
+    },
+    "after day bay": {
+     "calls": 347,
+     "tris": 2870666
+    },
+    "after day dock": {
+     "calls": 903,
+     "tris": 3082823
+    },
+    "after day entrance": {
+     "calls": 708,
+     "tris": 5445403
+    },
+    "after day frontdoor": {
+     "calls": 1010,
+     "tris": 6528118
+    },
+    "after day roof from the air": {
+     "calls": 809,
+     "tris": 4506394
+    },
+    "after day roof from far": {
+     "calls": 694,
+     "tris": 2386835
+    },
+    "after day roof seam": {
+     "calls": 764,
+     "tris": 5625609
+    },
+    "after day gable": {
+     "calls": 900,
+     "tris": 7508277
+    },
+    "after day ceiling": {
+     "calls": 1110,
+     "tris": 8582173
+    },
+    "after day street side": {
+     "calls": 787,
+     "tris": 5515910
+    },
+    "after day neighbours": {
+     "calls": 416,
+     "tris": 4048374
+    },
+    "after day garden wall": {
+     "calls": 593,
+     "tris": 5882538
+    },
+    "after day orbit": {
+     "calls": 792,
+     "tris": 2532012
+    },
+    "special halfway between the states": {
+     "calls": 734,
+     "tris": 5374392
+    },
+    "special screens down": {
+     "calls": 1114,
+     "tris": 8581033
+    },
+    "special classic look": {
+     "calls": 738,
+     "tris": 5374516
+    },
+    "before sunrise garden": {
+     "calls": 933,
+     "tris": 7219494
+    },
+    "before sunrise lounge": {
+     "calls": 719,
+     "tris": 5431155
+    },
+    "before sunrise skylights": {
+     "calls": 753,
+     "tris": 4940831
+    },
+    "before sunrise upper": {
+     "calls": 951,
+     "tris": 5718666
+    },
+    "before sunrise pavilion": {
+     "calls": 1039,
+     "tris": 8886267
+    },
+    "before sunrise dock": {
+     "calls": 898,
+     "tris": 3143948
+    },
+    "before sunrise entrance": {
+     "calls": 703,
+     "tris": 5506528
+    },
+    "before sunrise roof from the air": {
+     "calls": 804,
+     "tris": 4567519
+    },
+    "before sunrise ceiling": {
+     "calls": 1101,
+     "tris": 8704401
+    },
+    "before sunrise orbit": {
+     "calls": 787,
+     "tris": 2593137
+    },
+    "after sunrise garden": {
+     "calls": 948,
+     "tris": 7126639
+    },
+    "after sunrise lounge": {
+     "calls": 738,
+     "tris": 5374516
+    },
+    "after sunrise skylights": {
+     "calls": 757,
+     "tris": 4918589
+    },
+    "after sunrise upper": {
+     "calls": 961,
+     "tris": 5655463
+    },
+    "after sunrise pavilion": {
+     "calls": 1051,
+     "tris": 8761407
+    },
+    "after sunrise dock": {
+     "calls": 904,
+     "tris": 3081619
+    },
+    "after sunrise entrance": {
+     "calls": 709,
+     "tris": 5444199
+    },
+    "after sunrise roof from the air": {
+     "calls": 810,
+     "tris": 4505190
+    },
+    "after sunrise ceiling": {
+     "calls": 1114,
+     "tris": 8581033
+    },
+    "after sunrise orbit": {
+     "calls": 793,
+     "tris": 2530808
+    },
+    "before sunset garden": {
+     "calls": 933,
+     "tris": 7219494
+    },
+    "before sunset lounge": {
+     "calls": 719,
+     "tris": 5431155
+    },
+    "before sunset skylights": {
+     "calls": 753,
+     "tris": 4940831
+    },
+    "before sunset upper": {
+     "calls": 951,
+     "tris": 5718666
+    },
+    "before sunset pavilion": {
+     "calls": 1039,
+     "tris": 8886267
+    },
+    "before sunset dock": {
+     "calls": 898,
+     "tris": 3143948
+    },
+    "before sunset entrance": {
+     "calls": 703,
+     "tris": 5506528
+    },
+    "before sunset roof from the air": {
+     "calls": 804,
+     "tris": 4567519
+    },
+    "before sunset ceiling": {
+     "calls": 1101,
+     "tris": 8704401
+    },
+    "before sunset orbit": {
+     "calls": 787,
+     "tris": 2593137
+    },
+    "after sunset garden": {
+     "calls": 948,
+     "tris": 7126639
+    },
+    "after sunset lounge": {
+     "calls": 738,
+     "tris": 5374516
+    },
+    "after sunset skylights": {
+     "calls": 757,
+     "tris": 4918589
+    },
+    "after sunset upper": {
+     "calls": 961,
+     "tris": 5655463
+    },
+    "after sunset pavilion": {
+     "calls": 1051,
+     "tris": 8761407
+    },
+    "after sunset dock": {
+     "calls": 904,
+     "tris": 3081619
+    },
+    "after sunset entrance": {
+     "calls": 709,
+     "tris": 5444199
+    },
+    "after sunset roof from the air": {
+     "calls": 810,
+     "tris": 4505190
+    },
+    "after sunset ceiling": {
+     "calls": 1114,
+     "tris": 8581033
+    },
+    "after sunset orbit": {
+     "calls": 793,
+     "tris": 2530808
+    },
+    "special classic look in the evening": {
+     "calls": 933,
+     "tris": 7219494
+    },
+    "before night garden": {
+     "calls": 933,
+     "tris": 7219494
+    },
+    "before night lounge": {
+     "calls": 719,
+     "tris": 5431155
+    },
+    "before night skylights": {
+     "calls": 753,
+     "tris": 4940831
+    },
+    "before night upper": {
+     "calls": 951,
+     "tris": 5718666
+    },
+    "before night pavilion": {
+     "calls": 1039,
+     "tris": 8886267
+    },
+    "before night dock": {
+     "calls": 898,
+     "tris": 3143948
+    },
+    "before night entrance": {
+     "calls": 703,
+     "tris": 5506528
+    },
+    "before night roof from the air": {
+     "calls": 804,
+     "tris": 4567519
+    },
+    "before night ceiling": {
+     "calls": 1101,
+     "tris": 8704401
+    },
+    "before night orbit": {
+     "calls": 787,
+     "tris": 2593137
+    },
+    "after night garden": {
+     "calls": 948,
+     "tris": 7126639
+    },
+    "after night lounge": {
+     "calls": 738,
+     "tris": 5374516
+    },
+    "after night skylights": {
+     "calls": 757,
+     "tris": 4918589
+    },
+    "after night upper": {
+     "calls": 961,
+     "tris": 5655463
+    },
+    "after night pavilion": {
+     "calls": 1051,
+     "tris": 8761407
+    },
+    "after night dock": {
+     "calls": 904,
+     "tris": 3081619
+    },
+    "after night entrance": {
+     "calls": 709,
+     "tris": 5444199
+    },
+    "after night roof from the air": {
+     "calls": 810,
+     "tris": 4505190
+    },
+    "after night ceiling": {
+     "calls": 1114,
+     "tris": 8581033
+    },
+    "after night orbit": {
+     "calls": 793,
+     "tris": 2530808
+    },
+    "special fires and heaters at night": {
+     "calls": 448,
+     "tris": 5854945
+    }
+   }
+  },
+  "bench": {
+   "picture": [
+    1920,
+    1080
+   ],
+   "quality": "high",
+   "counts": {
+    "size": [
+     1920,
+     1080
+    ],
+    "programsAtStart": 196,
+    "programs": 196,
+    "memory": {
+     "textures": 1493.2,
+     "geometry": 104.4,
+     "targets": 223,
+     "all": 1820.5,
+     "objects": [
+      190,
+      5558,
+      30
+     ],
+     "unknownFormats": []
+    },
+    "objects": {
+     "geometries": 2272,
+     "textures": 188
+    },
+    "tourCalls": 886,
+    "tourTris": 6.6,
+    "views": {
+     "before garden": [
+      450,
+      6.119
+     ],
+     "before lounge": [
+      542,
+      4.3
+     ],
+     "before upper": [
+      1048,
+      6.46
+     ],
+     "before pavilion": [
+      531,
+      6.876
+     ],
+     "before dock": [
+      197,
+      0.919
+     ],
+     "before entrance": [
+      885,
+      5.954
+     ],
+     "after garden": [
+      452,
+      5.494
+     ],
+     "after lounge": [
+      550,
+      4.295
+     ],
+     "after upper": [
+      1055,
+      6.456
+     ],
+     "after pavilion": [
+      539,
+      6.866
+     ],
+     "after dock": [
+      197,
+      0.919
+     ],
+     "after entrance": [
+      889,
+      5.944
+     ]
+    }
+   },
+   "milliseconds": {
+    "ready": {
+     "value": 10640,
+     "again": 10739,
+     "eachPair": [
+      99
+     ]
+    },
+    "all files": {
+     "value": 14941,
+     "again": 15267,
+     "eachPair": [
+      326
+     ]
+    },
+    "tour avg": {
+     "value": 7.485,
+     "again": 7.774,
+     "eachPair": [
+      0.289
+     ]
+    },
+    "tour p95": {
+     "value": 11.7,
+     "again": 11.9,
+     "eachPair": [
+      0.2
+     ]
+    },
+    "tour p99": {
+     "value": 13.4,
+     "again": 13.4,
+     "eachPair": [
+      0
+     ]
+    },
+    "tour max": {
+     "value": 16.5,
+     "again": 15.1,
+     "eachPair": [
+      -1.4
+     ]
+    },
+    "tour cpu": {
+     "value": 4.194,
+     "again": 4.474,
+     "eachPair": [
+      0.28
+     ]
+    },
+    "still avg": {
+     "value": 5.816,
+     "again": 6.046,
+     "eachPair": [
+      0.23
+     ]
+    },
+    "still p95": {
+     "value": 7.5,
+     "again": 7.8,
+     "eachPair": [
+      0.3
+     ]
+    },
+    "still p99": {
+     "value": 8.5,
+     "again": 8.7,
+     "eachPair": [
+      0.2
+     ]
+    },
+    "still cpu": {
+     "value": 2.911,
+     "again": 3.134,
+     "eachPair": [
+      0.223
+     ]
+    },
+    "before garden": {
+     "value": 6.048,
+     "again": 6.412,
+     "eachPair": [
+      0.364
+     ]
+    },
+    "before lounge": {
+     "value": 4.993,
+     "again": 5.043,
+     "eachPair": [
+      0.05
+     ]
+    },
+    "before upper": {
+     "value": 6.218,
+     "again": 6.043,
+     "eachPair": [
+      -0.175
+     ]
+    },
+    "before pavilion": {
+     "value": 6.538,
+     "again": 6.682,
+     "eachPair": [
+      0.144
+     ]
+    },
+    "before dock": {
+     "value": 5.507,
+     "again": 5.625,
+     "eachPair": [
+      0.118
+     ]
+    },
+    "before entrance": {
+     "value": 5.982,
+     "again": 6.305,
+     "eachPair": [
+      0.323
+     ]
+    },
+    "after garden": {
+     "value": 6.065,
+     "again": 6.248,
+     "eachPair": [
+      0.183
+     ]
+    },
+    "after lounge": {
+     "value": 4.993,
+     "again": 5.413,
+     "eachPair": [
+      0.42
+     ]
+    },
+    "after upper": {
+     "value": 5.808,
+     "again": 5.91,
+     "eachPair": [
+      0.102
+     ]
+    },
+    "after pavilion": {
+     "value": 6.383,
+     "again": 6.93,
+     "eachPair": [
+      0.547
+     ]
+    },
+    "after dock": {
+     "value": 5.275,
+     "again": 5.593,
+     "eachPair": [
+      0.318
+     ]
+    },
+    "after entrance": {
+     "value": 5.983,
+     "again": 6.342,
+     "eachPair": [
+      0.359
+     ]
+    }
+   }
+  }
+ },
+ "carolina-surf": {
+  "shaders": {
+   "low": {
+    "materials": 2566,
+    "sources": 157,
+    "programs": 226,
+    "sharedKeyDifferentSource": 8,
+    "exposure": {
+     "day, GT": 0.7071067811865476,
+     "day, GS": 0.7071067811865476,
+     "day, TH": 0.7071067811865476,
+     "day, S2b": 0.7071067811865476,
+     "day, FR": 0.7071067811865476,
+     "day, pool": 0.742462120245875,
+     "day, street": 0.862670273047588,
+     "sunrise, GT": 0.7071067811865476,
+     "sunrise, GS": 0.7071067811865476,
+     "sunrise, TH": 0.7071067811865476,
+     "sunrise, S2b": 0.7071067811865476,
+     "sunrise, FR": 0.7071067811865476,
+     "sunrise, pool": 0.7778174593052024,
+     "sunrise, street": 0.7778174593052024,
+     "sunset, GT": 0.7071067811865476,
+     "sunset, GS": 0.7071067811865476,
+     "sunset, TH": 0.7071067811865476,
+     "sunset, S2b": 0.7071067811865476,
+     "sunset, FR": 0.7071067811865476,
+     "sunset, pool": 0.7919595949289333,
+     "sunset, street": 0.8838834764831844,
+     "night, GT": 0.7071067811865476,
+     "night, GS": 0.7071067811865476,
+     "night, TH": 0.7071067811865476,
+     "night, S2b": 0.7071067811865476,
+     "night, FR": 0.7071067811865476,
+     "night, pool": 1.1313708498984762,
+     "night, street": 1.1313708498984762,
+     "day, GT, classic": 0.7071067811865476,
+     "day, pool, classic": 0.742462120245875,
+     "sunrise, GT, classic": 0.7071067811865476,
+     "sunrise, pool, classic": 0.7778174593052024,
+     "sunset, GT, classic": 0.7071067811865476,
+     "sunset, pool, classic": 0.7919595949289333,
+     "night, GT, classic": 0.7071067811865476,
+     "night, pool, classic": 1.1313708498984762,
+     "dollhouse": 0.862670273047588
+    }
+   }
+  },
+  "scene": {
+   "sides": [
+    "old",
+    "old"
+   ],
+   "quality": "high",
+   "street": {
+    "meshes": [
+     2693,
+     2693
+    ],
+    "differ": 6,
+    "only": [
+     0,
+     0
+    ]
+   },
+   "great room, night": {
+    "meshes": [
+     2693,
+     2693
+    ],
+    "differ": 6,
+    "only": [
+     0,
+     0
+    ]
+   },
+   "dollhouse": {
+    "meshes": [
+     2693,
+     2693
+    ],
+    "differ": 6,
+    "only": [
+     0,
+     0
+    ]
+   },
+   "things": [
+    2009,
+    2009
+   ],
+   "thingDiffs": 0
+  },
+  "walk": {
+   "steps": 40309,
+   "scenarios": {
+    "every place": 2450,
+    "walk, run, crouch, jump": 1752,
+    "tapping to run": 137,
+    "in through the front door": 287,
+    "stairs": 302,
+    "wild walk": 5760,
+    "every door": 10881,
+    "doors that stay shut": 1600,
+    "elevator": 1709,
+    "flying": 920,
+    "free camera": 105,
+    "from the cut house into a room": 392,
+    "dollhouse": 613,
+    "changing modes": 832,
+    "what a click would do": 1176,
+    "using things": 963,
+    "seats": 510,
+    "screens and lamps": 249,
+    "time, look, lamps": 828,
+    "sun by hand": 90,
+    "guided tour, all of it": 7689,
+    "leaving the tour": 1064
+   }
+  },
+  "pixels": {
+   "views": 107,
+   "noise": {
+    "equal": 93,
+    "max": 21,
+    "mean": 0.00029622395833333334,
+    "over2": 0.00003689236111111111,
+    "over8": 0.000007595486111111111
+   },
+   "high": {
+    "day GS": {
+     "calls": 286,
+     "tris": 1704457
+    },
+    "day GB": {
+     "calls": 292,
+     "tris": 1689906
+    },
+    "day GBb": {
+     "calls": 203,
+     "tris": 1419929
+    },
+    "day H0": {
+     "calls": 251,
+     "tris": 1420213
+    },
+    "day GR": {
+     "calls": 316,
+     "tris": 1621241
+    },
+    "day G1": {
+     "calls": 227,
+     "tris": 1647846
+    },
+    "day G5b": {
+     "calls": 312,
+     "tris": 1645029
+    },
+    "day G2c": {
+     "calls": 25,
+     "tris": 987
+    },
+    "day GW": {
+     "calls": 326,
+     "tris": 1624530
+    },
+    "day G8": {
+     "calls": 338,
+     "tris": 1625698
+    },
+    "day ST0": {
+     "calls": 488,
+     "tris": 1766126
+    },
+    "day H1": {
+     "calls": 288,
+     "tris": 1622267
+    },
+    "day F2": {
+     "calls": 480,
+     "tris": 1847685
+    },
+    "day F3b": {
+     "calls": 286,
+     "tris": 1507881
+    },
+    "day TH": {
+     "calls": 416,
+     "tris": 1782575
+    },
+    "day FR": {
+     "calls": 504,
+     "tris": 1776928
+    },
+    "day FW": {
+     "calls": 218,
+     "tris": 1370702
+    },
+    "day OT": {
+     "calls": 241,
+     "tris": 1578836
+    },
+    "day S1": {
+     "calls": 403,
+     "tris": 2478921
+    },
+    "day S2": {
+     "calls": 286,
+     "tris": 1701622
+    },
+    "day S2b": {
+     "calls": 427,
+     "tris": 2488153
+    },
+    "day S3": {
+     "calls": 346,
+     "tris": 1781811
+    },
+    "day S3b": {
+     "calls": 621,
+     "tris": 2735548
+    },
+    "day PW": {
+     "calls": 609,
+     "tris": 3067896
+    },
+    "day PA": {
+     "calls": 221,
+     "tris": 1490843
+    },
+    "day SR": {
+     "calls": 263,
+     "tris": 1586936
+    },
+    "day GT": {
+     "calls": 636,
+     "tris": 2508554
+    },
+    "day H2": {
+     "calls": 499,
+     "tris": 2530140
+    },
+    "day T1": {
+     "calls": 419,
+     "tris": 1934664
+    },
+    "day T2b": {
+     "calls": 575,
+     "tris": 2692077
+    },
+    "day T3": {
+     "calls": 230,
+     "tris": 1626338
+    },
+    "day H3": {
+     "calls": 393,
+     "tris": 1736054
+    },
+    "day ST3": {
+     "calls": 277,
+     "tris": 1612871
+    },
+    "day street": {
+     "calls": 553,
+     "tris": 1036458
+    },
+    "day porch": {
+     "calls": 257,
+     "tris": 931652
+    },
+    "day pool": {
+     "calls": 223,
+     "tris": 1357527
+    },
+    "day hottub": {
+     "calls": 1021,
+     "tris": 2584260
+    },
+    "day deck1": {
+     "calls": 890,
+     "tris": 2376755
+    },
+    "day deck2": {
+     "calls": 226,
+     "tris": 1484954
+    },
+    "day sundeck": {
+     "calls": 190,
+     "tris": 1308211
+    },
+    "day walkway": {
+     "calls": 115,
+     "tris": 1117277
+    },
+    "day beach": {
+     "calls": 39,
+     "tris": 392072
+    },
+    "day great room, wide": {
+     "calls": 723,
+     "tris": 2569656
+    },
+    "day kitchen side": {
+     "calls": 434,
+     "tris": 2348378
+    },
+    "day house from the beach": {
+     "calls": 1324,
+     "tris": 2989974
+    },
+    "day from the air": {
+     "calls": 938,
+     "tris": 1739686
+    },
+    "day orbit": {
+     "calls": 913,
+     "tris": 1697405
+    },
+    "day cut floor 0": {
+     "calls": 1092,
+     "tris": 1658381
+    },
+    "day cut floor 1": {
+     "calls": 1815,
+     "tris": 2361711
+    },
+    "day cut floor 2": {
+     "calls": 2296,
+     "tris": 3139574
+    },
+    "day cut floor 3": {
+     "calls": 2549,
+     "tris": 3376570
+    },
+    "sunrise GT": {
+     "calls": 638,
+     "tris": 2508558
+    },
+    "sunrise GS": {
+     "calls": 287,
+     "tris": 1704669
+    },
+    "sunrise S2b": {
+     "calls": 377,
+     "tris": 2419973
+    },
+    "sunrise TH": {
+     "calls": 416,
+     "tris": 1782575
+    },
+    "sunrise FR": {
+     "calls": 504,
+     "tris": 1776928
+    },
+    "sunrise G8": {
+     "calls": 338,
+     "tris": 1625698
+    },
+    "sunrise H1": {
+     "calls": 288,
+     "tris": 1622267
+    },
+    "sunrise pool": {
+     "calls": 223,
+     "tris": 1357527
+    },
+    "sunrise street": {
+     "calls": 554,
+     "tris": 1036460
+    },
+    "sunrise orbit": {
+     "calls": 914,
+     "tris": 1697407
+    },
+    "sunset GT": {
+     "calls": 638,
+     "tris": 2508558
+    },
+    "sunset GS": {
+     "calls": 287,
+     "tris": 1704669
+    },
+    "sunset S2b": {
+     "calls": 377,
+     "tris": 2419973
+    },
+    "sunset TH": {
+     "calls": 416,
+     "tris": 1782575
+    },
+    "sunset FR": {
+     "calls": 504,
+     "tris": 1776928
+    },
+    "sunset G8": {
+     "calls": 338,
+     "tris": 1625698
+    },
+    "sunset H1": {
+     "calls": 288,
+     "tris": 1622267
+    },
+    "sunset pool": {
+     "calls": 223,
+     "tris": 1357527
+    },
+    "sunset street": {
+     "calls": 554,
+     "tris": 1036460
+    },
+    "sunset orbit": {
+     "calls": 914,
+     "tris": 1697407
+    },
+    "night GT": {
+     "calls": 638,
+     "tris": 2508558
+    },
+    "night GS": {
+     "calls": 287,
+     "tris": 1704669
+    },
+    "night S2b": {
+     "calls": 377,
+     "tris": 2419973
+    },
+    "night TH": {
+     "calls": 416,
+     "tris": 1782575
+    },
+    "night FR": {
+     "calls": 504,
+     "tris": 1776928
+    },
+    "night G8": {
+     "calls": 338,
+     "tris": 1625698
+    },
+    "night H1": {
+     "calls": 288,
+     "tris": 1622267
+    },
+    "night pool": {
+     "calls": 223,
+     "tris": 1357527
+    },
+    "night street": {
+     "calls": 554,
+     "tris": 1036460
+    },
+    "night orbit": {
+     "calls": 914,
+     "tris": 1697407
+    },
+    "classic day GT": {
+     "calls": 636,
+     "tris": 2508554
+    },
+    "classic day GS": {
+     "calls": 287,
+     "tris": 1704669
+    },
+    "classic day S2b": {
+     "calls": 377,
+     "tris": 2419973
+    },
+    "classic day TH": {
+     "calls": 416,
+     "tris": 1782575
+    },
+    "classic day FR": {
+     "calls": 504,
+     "tris": 1776928
+    },
+    "classic day G8": {
+     "calls": 338,
+     "tris": 1625698
+    },
+    "classic day H1": {
+     "calls": 288,
+     "tris": 1622267
+    },
+    "classic day pool": {
+     "calls": 223,
+     "tris": 1357527
+    },
+    "classic day street": {
+     "calls": 553,
+     "tris": 1036458
+    },
+    "classic day orbit": {
+     "calls": 913,
+     "tris": 1697405
+    },
+    "special television": {
+     "calls": 636,
+     "tris": 2508554
+    },
+    "special lamps off": {
+     "calls": 346,
+     "tris": 1781811
+    },
+    "special open doors": {
+     "calls": 309,
+     "tris": 1643437
+    },
+    "special seat": {
+     "calls": 285,
+     "tris": 2102878
+    }
+   }
+  }
+ }
+}

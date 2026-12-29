@@ -13,4 +13,4 @@ export const DIRECTION = shine => `
  if(tl>0.&&bl>0.){ T*=inversesqrt(tl); B*=inversesqrt(bl); vec3 t=vec3(dot(normal,T),dot(normal,B),dot(normal,gn)), qD=texture2D(uDirD,vL).rgb*uDirK, qL=uLampL>0.?texture2D(uDirL,vL).rgb*uDirK:vec3(1.);
   vec3 w=max(vec3(.8164966*t.x+.5773503*t.z,-.4082483*t.x+.7071068*t.y+.5773503*t.z,-.4082483*t.x-.7071068*t.y+.5773503*t.z),0.); w*=w; w/=max(dot(w,vec3(1.)),1e-4);
   float a1=dot(e0*uSkyL+e1*uSunL,vec3(.33)), a2=dot(e2,vec3(.33))*uLampL; float kD=clamp(dot(w,qD),0.,3.); e0*=kD; e1*=kD; e2*=clamp(dot(w,qL),0.,3.);
-  ${shine ? 'vec3 q=(qD*a1+qL*a2)/(a1+a2+1e-5); sL=normalize(T*(.8164966*q.x-.4082483*(q.y+q.z))*1.7+B*(.7071068*(q.y-q.z))*1.7+gn*.5773503); sK=.22;' : ''} } }`;
+  ${shine ? 'vec3 q=(qD*a1+qL*a2)/(a1+a2+1e-5); sL=normalize(T*(.8164966*q.x-.4082483*(q.y+q.z))*1.7+B*(.7071068*(q.y-q.z))*1.7+gn*.5773503); sK=.5;' : ''} } }`;

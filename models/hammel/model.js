@@ -232,6 +232,8 @@ export default {
       },
     },
     reflect: { near: [-3.4, 4.3, -5.2], far: [6.2, 3.4, -9], side: [-12.5, 3.6, 4.3] },
+    mirror: { material: 'winglass' },
+    water: { material: /^su_water/ },
     plants: { merge: /^su_(fh|ston|pale|wets|clump)/, sod: /^turf_/ },
   },
   tour: keyTrack({ ...TOUR, unit: FT }),

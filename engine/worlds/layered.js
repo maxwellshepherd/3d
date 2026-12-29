@@ -21,15 +21,16 @@ export const LAYERED = {
   /** where the pictures for reflections are taken: near = by the main windows (one per state), far = from the garden, side = an optional third */
   reflect: { near: [0, 1.6, 8], far: [0, 3, 20], side: null },
   /** the true mirror image in windows: which material, and how far from reflect.near */
-  mirror: { material: 'winglass', radius: 17 },
+  mirror: { material: 'glass', radius: 17 },
   /** merge: far things of one kind in one draw call; sod: grass that is left out beyond 32 m */
   plants: { merge: null, sod: null },
-  water: { material: /^su_water/, shore: 45.5 },
+  /** kind 'water' in the scene, or materials by name. shore: x of a straight shore line when the scene has none. still: a pond, see features/water.js */
+  water: { material: null, shore: -1000, still: null },
   /** half the width of the area that is drawn once behind the loading bar, metres */
   extent: 150,
 };
 /**
- * The world for new models: indoors, outdoors or both. Light is baked in three layers (open sky, bounced sun, lamps), so every time of day comes from one bake,
+ * The world outside: a house from all sides, garden, water. worlds/rooms.js adds rooms to it. Light is baked in three layers (open sky, bounced sun, lamps), so every time of day comes from one bake,
  * and a place can exist in two states (before / after). Files: docs/format.md. Settings: docs/model-settings.md.
  */
 export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflections, Panes, Water, Movers, LayeredLight) {
@@ -84,7 +85,7 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
     return this.mats;
   }
   _isWater(name) {
-    return this.set.water.material.test(name) || this.M.mats[name]?.kind === 'water';
+    return this.set.water.material?.test(name) || this.M.mats[name]?.kind === 'water';
   }
   async _load() {
     let done = 0,

@@ -12,8 +12,8 @@ export const Scene = Base =>
       t.colorSpace = this.texKind.get(n) === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       return t;
     }
-    _setLm(t) {
-      t.colorSpace = THREE.SRGBColorSpace;
+    _setLm(t, n) {
+      t.colorSpace = /_d(day|lamp)$/.test(n) ? THREE.NoColorSpace : THREE.SRGBColorSpace; // where light comes from is stored as plain numbers
       t.anisotropy = 4;
       return t;
     }

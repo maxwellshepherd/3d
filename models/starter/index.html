@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garden studio: starter model</title>
+<meta name="description" content="Walk through a small garden studio and its garden. A model to copy from.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#23465c">
+<link rel="preload" as="image" href="assets/poster.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon180.png">
+<link rel="icon" type="image/png" href="assets/icon192.png">
+<link rel="stylesheet" href="../../engine/ui/style.css">
+<script type="importmap">{"imports":{"three":"../../engine/vendor/three/three.module.js","three/addons/":"../../engine/vendor/addons/","three-mesh-bvh":"../../engine/vendor/three-mesh-bvh.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the house and garden"></canvas>
+<section id="intro">
+  <img class="shot" src="assets/poster.jpg" alt="">
+  <div>
+    <h1>Garden studio</h1>
+    <p>Walk through the house and the garden, today and as planned</p>
+    <div id="prog"><i></i></div>
+    <p id="msg" role="status"></p>
+  </div>
+</section>
+<script type="module">
+import { open } from '../../engine/ui/page.js';
+import model from './model.js';
+open(model);
+</script>
+</body>
+</html>

@@ -74,7 +74,7 @@ With rooms:
 
 | Key | Default | |
 |---|---|---|
-| `room.level` | 2 | brightness rooms are brought to. 1.5 moody, 2.5 like a listing photo |
+| `room.level` | 2.6 | brightness rooms are brought to. 2.6 like a listing photo by day; for lamp light give the time of day its own: about 1.2 at sunset, .85 at night |
 | `room.pull` | .82 | 1 all rooms equally bright, 0 as dark as they are |
 | `room.lamp`, `room.on` | time's `lampGain`, `lamp` | strength of lamps, and whether they are on |
 | `room.warmth` | .6 | yellow that lamp light keeps |
