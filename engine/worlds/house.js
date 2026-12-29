@@ -1,28 +1,38 @@
 /**
- * Carolina Surf: a house with 60 rooms on the beach. Rooms, doors, elevator, mirrors and picking are engine parts; the light, the surroundings and the file format are its own
- * (it was made before the format in docs/format.md: glTF files per storey, two light maps per surface: day and lamps).
+ * HouseWorld: a house to walk through that is matched to photographs. Baked daylight and lamplight are balanced room by room like a listing photo, single surfaces and rooms can be
+ * corrected by rules, floors mirror the windows, two suns cross-fade between indoors and outdoors. Everything about one house is in its model.js: `light`, `times`, `looks`, `scenery`,
+ * `open`, `liftRoom`, `settings`. Guide and file format: docs/house-world.md
  *   import model from './model.js';
  *   const house = await model.World.create({ canvas, assets: model.assets }, model);
  */
 import * as THREE from 'three';
-import { World } from '../../engine/core/world.js';
-import { fewerCalls } from '../../engine/core/render.js';
-import { V3, D2R, clamp, mix, nap } from '../../engine/core/util.js';
-import { parseGLB, MeshoptDecoder } from '../../engine/core/glb.js';
-import { Rooms } from '../../engine/features/rooms.js';
-import { Doors } from '../../engine/features/doors.js';
-import { Mirrors } from '../../engine/features/mirrors.js';
-import { Screens } from '../../engine/features/screens.js';
-import { FloorMirror } from '../../engine/features/floor_mirror.js';
-import { RoomProbes } from '../../engine/features/room_probes.js';
-import { Cutaway } from '../../engine/features/cutaway.js';
-import { Picking } from '../../engine/features/picking.js';
-import { SeenPass, SeenTable } from '../../engine/features/seen.js';
+import { World } from '../core/world.js';
+import { fewerCalls } from '../core/render.js';
+import { V3, D2R, merge, mix, nap } from '../core/util.js';
+import { parseGLB, MeshoptDecoder } from '../core/glb.js';
+import { Rooms } from '../features/rooms.js';
+import { Doors } from '../features/doors.js';
+import { Mirrors } from '../features/mirrors.js';
+import { Screens } from '../features/screens.js';
+import { FloorMirror } from '../features/floor_mirror.js';
+import { RoomProbes } from '../features/room_probes.js';
+import { Cutaway } from '../features/cutaway.js';
+import { Picking } from '../features/picking.js';
+import { SeenPass, SeenTable } from '../features/seen.js';
+import { TwoSuns } from '../features/two_suns.js';
+import { Pool } from '../features/pool.js';
+import { PhotoLight } from '../light/photo.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { HouseLight } from './light.js';
-import { Scenery } from './scenery.js';
 
-export class CarolinaSurf extends mix(
+export const HOUSE = {
+  probeOutside: [0, 5, 20],
+  cut: { above: 2.1, steps: {} },
+  /** at: where the pool sees the building from, wall: x of the wall it mirrors (towards -x), tint: colour of the water */ pool: { at: [0, 0, 0], wall: -1e5, tint: [0.3, 0.62, 0.66] },
+  /** line of flames: height in metres, turned by degrees */ flame: { height: 0.3, turn: 180 },
+  /** names of objects of the site that the dollhouse view leaves out */ neighbours: null,
+  /** half the size of the site in metres */ extent: 150,
+};
+export class HouseWorld extends mix(
   World,
   Rooms,
   Doors,
@@ -33,14 +43,15 @@ export class CarolinaSurf extends mix(
   Cutaway,
   Picking,
   SeenPass,
-  Scenery,
-  HouseLight
+  TwoSuns,
+  Pool,
+  PhotoLight
 ) {
-  constructor({ autoDoors = true, look, ...o } = {}, model) {
-    super(o, model);
+  constructor({ autoDoors = true, look, ...o } = {}, model = {}) {
+    super(o, { ...model, looks: model.looks || { plain: { film: 0, mood: 0 } }, settings: merge(HOUSE, model.settings) });
     fewerCalls(this.renderer);
     this.autoDoors = autoDoors;
-    this.lookName = 'classic';
+    this.lookName = this.photo.look || Object.keys(this.model.looks)[0];
     this._wantLook = look;
     this.room = null;
     this.exposure = 1;
@@ -68,8 +79,8 @@ export class CarolinaSurf extends mix(
       uPl: { value: new THREE.Vector2(0, -99) },
       tCube: { value: null },
       uCubeOn: { value: 0 },
-      uCubePos: { value: V3(44.4, -0.6, -2.2) },
-      uWall: { value: 37.1 },
+      uCubePos: { value: V3(...this.set.pool.at) },
+      uWall: { value: this.set.pool.wall },
       uHaze: { value: V3(0.6, 0.7, 0.8) },
       uSunCol: { value: V3(4, 4, 4) },
       uAmb: { value: V3(0.4, 0.4, 0.4) },
@@ -91,12 +102,7 @@ export class CarolinaSurf extends mix(
   // ------------------------------------------------------------------ loading
   async _load() {
     const M = (this.manifest = await this._fetch('house.json', 'json'));
-    this.rooms = M.rooms;
-    this.links = M.links;
-    this.doorList = M.doors;
-    this.elevatorPlan = M.elevator;
-    this.floors = M.elevator.floors;
-    this.footprints = M.footprints;
+    this._plan(M);
     this.places = M.exterior.spawns;
     this.seats = M.exterior.seats;
     this.u.uSunDir.value.fromArray(M.sun.direction);
@@ -205,7 +211,7 @@ export class CarolinaSurf extends mix(
     this._post();
     this.setTime(this.time, true);
     this.resize();
-    this.teleport(this.set.start);
+    this.teleport(this.set.start || Object.keys(this.places)[0] || Object.keys(this.rooms)[0]);
     await this._warm();
     if (this._wantLook && this._wantLook !== this.lookName) this.setLook(this._wantLook);
     this.onProgress(1, 'Ready');
@@ -290,11 +296,13 @@ export class CarolinaSurf extends mix(
       this._late = null;
     }
     // one tiny frame per group with everything in view: meshes, light maps and textures reach the graphics card now
-    const cam = new THREE.OrthographicCamera(-150, 150, 150, -150, 0.1, 2000),
+    const [cx, , cz] = this.photo.shadow.center,
+      R = this.set.extent,
+      cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.1, 2000),
       small = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: this.q.msaa });
     if (this.q.ao) small.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
-    cam.position.set(24, 500, -4.5);
-    cam.lookAt(24, 0, -4.5);
+    cam.position.set(cx, 500, cz);
+    cam.lookAt(cx, 0, cz);
     cam.updateMatrixWorld();
     const K = Object.keys(this.groups);
     this._shadowDirty = 1;
@@ -321,7 +329,7 @@ export class CarolinaSurf extends mix(
   _ingest({ g, acc }) {
     const buckets = new Map();
     const matName = i => g.materials[i].name;
-    const pair = (this._pairs ||= new Map(this.manifest.doors.map(d => [d.object.match(/^door\d+/)?.[0] ?? d.object, 'D|' + d.rooms.join('|')])));
+    const pair = (this._pairs ||= new Map((this.manifest.doors || []).map(d => [d.object.match(/^door\d+/)?.[0] ?? d.object, 'D|' + d.rooms.join('|')])));
     const visit = (ni, room) => {
       const n = g.nodes[ni];
       if (n.extras?.room && n.children) room = n.extras.room;
@@ -357,7 +365,7 @@ export class CarolinaSurf extends mix(
           const P = A.POSITION;
           info.box.union(new THREE.Box3(V3(...P.min), V3(...P.max)));
           const solo = own || mat === 'screen' || mat === 'poolwater' || e.category === 'flame';
-          const nb = room === 'SITE' && /^(neighbor|bg_house|ridge_caps_site)/.test(n.name);
+          const nb = room === 'SITE' && this.set.neighbours?.test(n.name);
           const key = solo ? `${n.name}|${mat}` : `${mat}|${room}|${e.atlas ?? -1}|${grp}${nb ? '|nb' : ''}`;
           let b = buckets.get(key);
           if (!b)
@@ -519,7 +527,7 @@ export class CarolinaSurf extends mix(
         bs = -1;
       for (const k of todo) {
         const [t, n] = k.split(':');
-        const u = vis.filter(m => (t === 'lm' ? m.userData.atlas === +n[0] : m.userData.tex.includes(n))).length;
+        const u = vis.filter(m => (t === 'lm' ? m.userData.atlas === parseInt(n) : m.userData.tex.includes(n))).length;
         const s = u * (t === 'lm' ? 3 : 1) + (t === 'lm' ? 2 : 0);
         if (s > bs) {
           bs = s;
@@ -614,8 +622,22 @@ export class CarolinaSurf extends mix(
       this.scene.add(M);
     }
   }
+  // ------------------------------------------------------------------ surroundings
+  _environment() {
+    this._makeSuns();
+    this.outdoor = new THREE.Group();
+    this.outdoor.name = 'outdoor';
+    this.scene.add(this.outdoor);
+    this._farMats = [];
+    this.model.scenery?.(this);
+    /** behind the windows of rooms that are too far away to be drawn: plain, and with a blind */
+    this._cardMat = [0x0b0d0f, 0x55585a].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.04, side: THREE.DoubleSide }));
+    this._farMats.push(...this._cardMat);
+    this.scene.fog = new THREE.FogExp2(0xffffff, 0.001);
+    this.pmrem = new THREE.PMREMGenerator(this.renderer);
+  }
   // ------------------------------------------------------------------ movement
-  /** teleport to a room id ('GT'), an exterior spawn ('pool'), or {position:[x,y,z], yaw, pitch} */
+  /** teleport to a room id, a place outdoors (house.json: exterior.spawns), or {position:[x,y,z], yaw, pitch} */
   teleport(t) {
     const E = this.places;
     const s = typeof t === 'string' ? this.rooms[t]?.spawn || E[t] : t;
@@ -668,17 +690,15 @@ export class CarolinaSurf extends mix(
     this._visDirty = true;
     this._snapExp = true;
   }
-  /** rooms that open into each other without a door in the plan: the double-height foyer, the loft over the great room, the stairs with the elevator */
+  /** rooms seen through openings that are not in the plan: `open(rooms, start)` of the model */
   _alsoOpen(out, start) {
-    if (start) {
-      if (out.has('GS') || out.has('OT') || out.has('H1')) out.add('OT').add('GS');
-      if (out.has('GT')) out.add('H3').add('ST3');
-      else if (out.has('H3') && start.startsWith('H3')) out.add('GT');
-    }
-    if (start?.startsWith('ST') || [...out].some(r => r.startsWith('ST'))) out.add('STAIR').add('EL');
+    this.model.open?.(out, start);
   }
+  /** the room in front of the cab: `liftRoom(floor)` of the model */
   _cabRoom(v) {
-    return this.inElevator(v) ? 'ST' + clamp(Math.round((v.y - 0.5) / 3.048), 0, 3) : null;
+    if (!this.elevatorPlan || !this.inElevator(v)) return null;
+    const d = this.floors.map(y => Math.abs(v.y - 0.5 - y));
+    return this.model.liftRoom?.(d.indexOf(Math.min(...d))) ?? null;
   }
   _castAgain() {
     this._shadowDirty = 1;
@@ -750,4 +770,3 @@ export class CarolinaSurf extends mix(
     this.frame(0.016);
   }
 }
-export { THREE };

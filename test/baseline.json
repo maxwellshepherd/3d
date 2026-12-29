@@ -41,42 +41,39 @@
    }
   },
   "scene": {
-   "sides": [
-    "old",
-    "old"
-   ],
    "quality": "high",
    "garden, before": {
-    "meshes": [
-     2306,
-     2306
-    ],
-    "differ": 0,
-    "only": [
-     0,
-     0
-    ]
+    "meshes": 2306
    },
    "lounge, after, night": {
-    "meshes": [
-     2306,
-     2306
-    ],
-    "differ": 0,
-    "only": [
-     0,
-     0
-    ]
+    "meshes": 2306
    },
-   "things": [
-    356,
-    356
-   ],
+   "things": 356,
    "thingDiffs": 0
   },
   "walk": {
-   "steps": 3885,
+   "steps": 36751,
    "scenarios": {
+    "every place on foot": 300,
+    "every place flying": 300,
+    "no such place": 16,
+    "walk, run, crouch, jump": 1460,
+    "tapping to run": 137,
+    "stairs and ways, before": 1922,
+    "stairs and ways, after": 1408,
+    "wild walk, before": 3600,
+    "wild walk, after": 3600,
+    "flying": 3500,
+    "free camera": 90,
+    "bird's-eye": 108,
+    "changing modes": 893,
+    "before and after": 5693,
+    "what a click would do": 2304,
+    "using things": 2255,
+    "movable parts": 2424,
+    "underfoot": 1824,
+    "time, look, lamps": 414,
+    "light while walking": 618,
     "guided tour, all of it": 2821,
     "leaving the tour": 760,
     "leaving the tour, flying": 304
@@ -528,6 +525,7 @@
     1080
    ],
    "quality": "high",
+   "runs": 3,
    "counts": {
     "size": [
      1920,
@@ -579,7 +577,7 @@
       5.954
      ],
      "after garden": [
-      452,
+      451,
       5.494
      ],
      "after lounge": [
@@ -605,176 +603,155 @@
     }
    },
    "milliseconds": {
-    "ready": {
-     "value": 10640,
-     "again": 10739,
-     "eachPair": [
-      99
-     ]
-    },
-    "all files": {
-     "value": 14941,
-     "again": 15267,
-     "eachPair": [
-      326
-     ]
-    },
-    "tour avg": {
-     "value": 7.485,
-     "again": 7.774,
-     "eachPair": [
-      0.289
-     ]
-    },
-    "tour p95": {
-     "value": 11.7,
-     "again": 11.9,
-     "eachPair": [
-      0.2
-     ]
-    },
-    "tour p99": {
-     "value": 13.4,
-     "again": 13.4,
-     "eachPair": [
-      0
-     ]
-    },
-    "tour max": {
-     "value": 16.5,
-     "again": 15.1,
-     "eachPair": [
-      -1.4
-     ]
-    },
-    "tour cpu": {
-     "value": 4.194,
-     "again": 4.474,
-     "eachPair": [
-      0.28
-     ]
-    },
-    "still avg": {
-     "value": 5.816,
-     "again": 6.046,
-     "eachPair": [
-      0.23
-     ]
-    },
-    "still p95": {
-     "value": 7.5,
-     "again": 7.8,
-     "eachPair": [
-      0.3
-     ]
-    },
-    "still p99": {
-     "value": 8.5,
-     "again": 8.7,
-     "eachPair": [
-      0.2
-     ]
-    },
-    "still cpu": {
-     "value": 2.911,
-     "again": 3.134,
-     "eachPair": [
-      0.223
-     ]
-    },
-    "before garden": {
-     "value": 6.048,
-     "again": 6.412,
-     "eachPair": [
-      0.364
-     ]
-    },
-    "before lounge": {
-     "value": 4.993,
-     "again": 5.043,
-     "eachPair": [
-      0.05
-     ]
-    },
-    "before upper": {
-     "value": 6.218,
-     "again": 6.043,
-     "eachPair": [
-      -0.175
-     ]
-    },
-    "before pavilion": {
-     "value": 6.538,
-     "again": 6.682,
-     "eachPair": [
-      0.144
-     ]
-    },
-    "before dock": {
-     "value": 5.507,
-     "again": 5.625,
-     "eachPair": [
-      0.118
-     ]
-    },
-    "before entrance": {
-     "value": 5.982,
-     "again": 6.305,
-     "eachPair": [
-      0.323
-     ]
-    },
-    "after garden": {
-     "value": 6.065,
-     "again": 6.248,
-     "eachPair": [
-      0.183
-     ]
-    },
-    "after lounge": {
-     "value": 4.993,
-     "again": 5.413,
-     "eachPair": [
-      0.42
-     ]
-    },
-    "after upper": {
-     "value": 5.808,
-     "again": 5.91,
-     "eachPair": [
-      0.102
-     ]
-    },
-    "after pavilion": {
-     "value": 6.383,
-     "again": 6.93,
-     "eachPair": [
-      0.547
-     ]
-    },
-    "after dock": {
-     "value": 5.275,
-     "again": 5.593,
-     "eachPair": [
-      0.318
-     ]
-    },
-    "after entrance": {
-     "value": 5.983,
-     "again": 6.342,
-     "eachPair": [
-      0.359
-     ]
-    }
+    "ready": 10781,
+    "all files": 15157.333,
+    "tour avg": 7.538,
+    "tour p95": 11.7,
+    "tour p99": 12.867,
+    "tour max": 15.3,
+    "tour cpu": 4.222,
+    "still avg": 5.84,
+    "still p95": 7.667,
+    "still p99": 8.4,
+    "still cpu": 2.925,
+    "before garden": 6.268,
+    "before lounge": 4.994,
+    "before upper": 5.952,
+    "before pavilion": 6.458,
+    "before dock": 5.456,
+    "before entrance": 6.05,
+    "after garden": 6.114,
+    "after lounge": 4.913,
+    "after upper": 5.81,
+    "after pavilion": 6.686,
+    "after dock": 5.32,
+    "after entrance": 6.053
+   },
+   "noise": {
+    "ready": [
+     -565,
+     -395,
+     -95
+    ],
+    "all files": [
+     -1326,
+     -556,
+     -43
+    ],
+    "tour avg": [
+     -0.046,
+     -0.089,
+     -0.075
+    ],
+    "tour p95": [
+     -0.2,
+     -0.1,
+     -0.2
+    ],
+    "tour p99": [
+     0,
+     -0.7,
+     0.3
+    ],
+    "tour max": [
+     0.5,
+     0,
+     2.4
+    ],
+    "tour cpu": [
+     -0.037,
+     -0.106,
+     -0.057
+    ],
+    "still avg": [
+     -0.009,
+     -0.016,
+     0.013
+    ],
+    "still p95": [
+     -0.1,
+     0,
+     0
+    ],
+    "still p99": [
+     0.1,
+     -0.2,
+     -0.5
+    ],
+    "still cpu": [
+     -0.006,
+     -0.043,
+     -0.008
+    ],
+    "before garden": [
+     -0.273,
+     -0.03,
+     0.041
+    ],
+    "before lounge": [
+     -0.06,
+     -0.075,
+     0.258
+    ],
+    "before upper": [
+     0.095,
+     0.041,
+     -0.023
+    ],
+    "before pavilion": [
+     -0.204,
+     -0.025,
+     0.003
+    ],
+    "before dock": [
+     0.104,
+     0.135,
+     -0.095
+    ],
+    "before entrance": [
+     -0.136,
+     -0.178,
+     -0.265
+    ],
+    "after garden": [
+     -0.075,
+     0.025,
+     0.035
+    ],
+    "after lounge": [
+     0.068,
+     0.175,
+     0.232
+    ],
+    "after upper": [
+     -0.009,
+     -0.145,
+     -0.136
+    ],
+    "after pavilion": [
+     0.315,
+     -0.013,
+     -0.027
+    ],
+    "after dock": [
+     0.115,
+     -0.16,
+     0.083
+    ],
+    "after entrance": [
+     -0.051,
+     0.055,
+     0.052
+    ]
    }
   }
  },
  "carolina-surf": {
   "shaders": {
-   "low": {
-    "materials": 2566,
-    "sources": 157,
-    "programs": 226,
+   "high": {
+    "materials": 2578,
+    "sources": 164,
+    "programs": 237,
     "sharedKeyDifferentSource": 8,
     "exposure": {
      "day, GT": 0.7071067811865476,
@@ -818,48 +795,17 @@
    }
   },
   "scene": {
-   "sides": [
-    "old",
-    "old"
-   ],
    "quality": "high",
    "street": {
-    "meshes": [
-     2693,
-     2693
-    ],
-    "differ": 6,
-    "only": [
-     0,
-     0
-    ]
+    "meshes": 2693
    },
    "great room, night": {
-    "meshes": [
-     2693,
-     2693
-    ],
-    "differ": 6,
-    "only": [
-     0,
-     0
-    ]
+    "meshes": 2693
    },
    "dollhouse": {
-    "meshes": [
-     2693,
-     2693
-    ],
-    "differ": 6,
-    "only": [
-     0,
-     0
-    ]
+    "meshes": 2693
    },
-   "things": [
-    2009,
-    2009
-   ],
+   "things": 2009,
    "thingDiffs": 0
   },
   "walk": {
@@ -1279,6 +1225,232 @@
      "calls": 285,
      "tris": 2102878
     }
+   }
+  },
+  "bench": {
+   "picture": [
+    2592,
+    1458
+   ],
+   "quality": "high",
+   "runs": 5,
+   "counts": {
+    "size": [
+     2592,
+     1458
+    ],
+    "programsAtStart": 237,
+    "programs": 237,
+    "memory": {
+     "textures": 2198.3,
+     "geometry": 134,
+     "targets": 296.3,
+     "all": 2628.6,
+     "objects": [
+      348,
+      13274,
+      25
+     ],
+     "unknownFormats": []
+    },
+    "objects": {
+     "geometries": 2720,
+     "textures": 346
+    },
+    "tourCalls": 637,
+    "tourTris": 2.297,
+    "views": {
+     "street": [
+      470,
+      0.989
+     ],
+     "pool": [
+      332,
+      1.636
+     ],
+     "GS": [
+      428,
+      2.225
+     ],
+     "GT": [
+      616,
+      2.57
+     ],
+     "SR": [
+      301,
+      1.674
+     ],
+     "TH": [
+      487,
+      2.112
+     ],
+     "FR": [
+      610,
+      2.095
+     ],
+     "S2": [
+      477,
+      2.112
+     ],
+     "S2b": [
+      427,
+      2.439
+     ],
+     "H1": [
+      286,
+      1.668
+     ],
+     "GT at night": [
+      613,
+      2.543
+     ],
+     "pool at night": [
+      332,
+      1.636
+     ]
+    }
+   },
+   "milliseconds": {
+    "ready": 4961,
+    "all files": 13498.8,
+    "tour avg": 6.017,
+    "tour p95": 10.42,
+    "tour p99": 14.26,
+    "tour max": 17.7,
+    "tour cpu": 3.386,
+    "still avg": 5.232,
+    "still p95": 6.78,
+    "still p99": 7.52,
+    "still cpu": 2.636,
+    "street": 5.438,
+    "pool": 4.568,
+    "GS": 5.573,
+    "GT": 5.976,
+    "SR": 4.6,
+    "TH": 5.125,
+    "FR": 5.842,
+    "S2": 5.019,
+    "S2b": 5.675,
+    "H1": 4.386,
+    "GT at night": 6.125,
+    "pool at night": 4.457
+   },
+   "noise": {
+    "ready": [
+     1367,
+     1025,
+     -375
+    ],
+    "all files": [
+     1528,
+     1084,
+     -532
+    ],
+    "tour avg": [
+     0.062,
+     -0.057,
+     0.029
+    ],
+    "tour p95": [
+     0.3,
+     -0.2,
+     0.1
+    ],
+    "tour p99": [
+     -0.1,
+     -0.4,
+     -0.1
+    ],
+    "tour max": [
+     0.3,
+     -2,
+     4.6
+    ],
+    "tour cpu": [
+     0.044,
+     -0.036,
+     0.033
+    ],
+    "still avg": [
+     0.023,
+     -0.021,
+     0.003
+    ],
+    "still p95": [
+     -0.4,
+     0.1,
+     -0.2
+    ],
+    "still p99": [
+     -0.8,
+     -0.3,
+     -0.3
+    ],
+    "still cpu": [
+     0.001,
+     -0.014,
+     0.011
+    ],
+    "street": [
+     0.16,
+     -0.083,
+     0.084
+    ],
+    "pool": [
+     0.057,
+     0.033,
+     -0.099
+    ],
+    "GS": [
+     0.159,
+     0.121,
+     0.127
+    ],
+    "GT": [
+     -0.35,
+     0.187,
+     0.025
+    ],
+    "SR": [
+     0.192,
+     -0.03,
+     -0.102
+    ],
+    "TH": [
+     0.265,
+     0.02,
+     0.05
+    ],
+    "FR": [
+     0.066,
+     -0.04,
+     -0.045
+    ],
+    "S2": [
+     0.008,
+     -0.034,
+     0.085
+    ],
+    "S2b": [
+     0.133,
+     -0.08,
+     -0.575
+    ],
+    "H1": [
+     0.015,
+     -0.167,
+     0.415
+    ],
+    "GT at night": [
+     -0.448,
+     -0.099,
+     0.04
+    ],
+    "pool at night": [
+     0.024,
+     -0.09,
+     0.032
+    ]
    }
   }
  }

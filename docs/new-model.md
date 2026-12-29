@@ -15,6 +15,7 @@ Change `id` in `models/cabin/model.js`, the title in `index.html`, the names in 
 | The model is | `World` in model.js | In scene.py |
 |---|---|---|
 | a flat, a house one can enter, a garden with a house in it | `RoomsWorld` | rooms, doors, windows |
+| a house that has to look like its photos | `HouseWorld`, see [house-world.md](house-world.md) | rooms, doors, windows; `kit pack --world house` |
 | only outdoors | `LayeredWorld` | no rooms; windows get dark or painted rooms behind them |
 | a before and an after | either | `states=('before', 'after')`, and `state='before'` or `'after'` on what differs |
 

@@ -38,6 +38,7 @@ docs/
 |---|---|
 | make a new model | [docs/new-model.md](docs/new-model.md), then [kit/README.md](kit/README.md) |
 | change how a model starts, looks or is operated | [docs/model-settings.md](docs/model-settings.md) |
+| match a house to photographs | [docs/house-world.md](docs/house-world.md) |
 | make it look real | [docs/realism.md](docs/realism.md) |
 | keep it fast | [docs/performance.md](docs/performance.md) |
 | use a model from my own code, or extend the engine | [docs/engine.md](docs/engine.md) |

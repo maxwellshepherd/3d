@@ -1,6 +1,9 @@
-// Carolina Surf: a 22-bedroom house on the beach, 60 rooms on four storeys, with pool, decks and ocean
+// Carolina Surf: a 22-bedroom house on the beach, 60 rooms on four storeys, with pool, decks and ocean. A HouseWorld: docs/house-world.md
+import { clamp } from '../../engine/core/util.js';
 import { fileTrack } from '../../engine/ui/tour.js';
-import { CarolinaSurf } from './world.js';
+import { HouseWorld } from '../../engine/worlds/house.js';
+import { surfaces } from './surfaces.js';
+import { coast } from './coast.js';
 import { TIMES, LOOKS, QUALITY } from './lighting.js';
 import { sound } from './sound.js';
 
@@ -8,12 +11,37 @@ const LABELS = { sunrise: 'Sunrise', day: 'Day', sunset: 'Sunset', night: 'Night
   assets = new URL('./assets/', import.meta.url).href;
 export default {
   id: 'carolina-surf',
-  World: CarolinaSurf,
+  World: HouseWorld,
   assets,
   times: Object.fromEntries(Object.entries(LABELS).map(([k, label]) => [k, { label, ...TIMES[k] }])),
   looks: { natural: LOOKS.natural, classic: LOOKS.classic },
   quality: QUALITY,
   soundscape: sound,
+  scenery: coast,
+  oldNames: { dusk: 'sunset' },
+  light: {
+    surfaces,
+    look: 'classic',
+    main: 'GT',
+    open: ['STAIR', 'EL'],
+    like: { OT: 'GS' },
+    shadow: { box: [-14, 78, -2, 12.6, -14, 5.5], center: [24, 3, -4.5], distance: 120, back: 45 },
+    /** the street lies in the west */ shadeSide: p => clamp((8 - p.x) / 14, 0, 1),
+    windows: { power: { FR: 3.7, GS: 2.6, GT: 1.5, G8: 1.5 }, legs: { FR: 0.12 } },
+    lamps: /_can_|sputnik/,
+    /** the ceiling of the great room slopes 2 in 3 from a ridge along the middle */
+    halos: { not: /^(GT|T\d)/, power: { TH: 2.4 }, sloped: { GT: { ridge: -4.572, top: 11.866, slope: 2 / 3, below: 10 } } },
+  },
+  /** rooms that open into each other without a door in the plan: the double-height foyer, the loft over the great room, the stairs with the elevator */
+  open(out, start) {
+    if (start) {
+      if (out.has('GS') || out.has('OT') || out.has('H1')) out.add('OT').add('GS');
+      if (out.has('GT')) out.add('H3').add('ST3');
+      else if (out.has('H3') && start.startsWith('H3')) out.add('GT');
+    }
+    if (start?.startsWith('ST') || [...out].some(r => r.startsWith('ST'))) out.add('STAIR').add('EL');
+  },
+  liftRoom: floor => 'ST' + floor,
   settings: {
     start: 'street',
     orbit: { yaw: 215, pitch: -32, dist: 62, target: [20, 4, -4.6], min: 6, max: 220, top: -0.03 },
@@ -22,6 +50,8 @@ export default {
     picture: { ao: 0.85, aoRadius: 0.26, glow: 0.05, glowRadius: 0.45, glowFrom: 1.8, glowHalf: false, shadows: 1.32 },
     speed: { flyFast: 16 },
     softFlight: true,
+    pool: { at: [44.4, -0.6, -2.2], wall: 37.1 },
+    neighbours: /^(neighbor|bg_house|ridge_caps_site)/,
     probeOutside: [56, 7, 6],
     /** the third storey covers only the street half: behind it the cut steps down so that the great room lies open too */
     cut: { above: 2.1, steps: { 3: { above: 1.62, floor: 2 } } },

@@ -64,7 +64,7 @@ export function few(L, f, n = +(flags.show || 12)) { for (const x of L.slice(0, 
 /** a test whose page lost the graphics card proves nothing */
 export async function alive(P) { for (const p of P) if (await lost(p)) { console.error(`${p.label}: the graphics driver dropped the page in the middle of the test. This says nothing about the version; run the test again`); await closeAll(); process.exit(3); } }
 /** says how it went and ends the program: 0 the same, 1 differences */
-export async function finish(name, bad, numbers) { await closeAll(); fs.writeFileSync(path.join(OUT, `${name}_${model}_${sides.join('-')}.json`), JSON.stringify(numbers ?? {}, null, 1)); console.log(`${bad ? 'DIFFERENT' : 'SAME'}  ${name} ${model} ${sides.join(' / ')}${flags.inject ? ' (with an injected change)' : ''}${bad ? `: ${bad} difference${bad > 1 ? 's' : ''}` : ''}, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(bad ? 1 : 0); }
+export async function finish(name, bad, numbers) { await closeAll(); fs.writeFileSync(path.join(OUT, `${flags.inject ? 'selftest_' : ''}${name}_${model}_${sides.join('-')}.json`), JSON.stringify(numbers ?? {}, null, 1)); console.log(`${bad ? 'DIFFERENT' : 'SAME'}  ${name} ${model} ${sides.join(' / ')}${flags.inject ? ' (with an injected change)' : ''}${bad ? `: ${bad} difference${bad > 1 ? 's' : ''}` : ''}, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(bad ? 1 : 0); }
 for (const w of ['unhandledRejection', 'uncaughtException']) process.on(w, async e => { console.error('the test itself failed:', e?.stack || e); await closeAll(); process.exit(2); });
 // ------------------------------------------------------------------ pictures
 /** PNG without any library. rgb: w*h*3 bytes, top row first */

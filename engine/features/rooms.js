@@ -6,6 +6,18 @@ import { V3, clamp } from '../core/util.js';
  * this.rooms, this.links and this.doors come from the scene file (docs/format.md). Hooks: _alsoOpen(set, start) adds rooms seen through openings that are not in the plan (double-height halls), _cabRoom(place) */
 export const Rooms = Base =>
   class extends Base {
+    /** rooms, openings, doors and storeys from the scene file */
+    _plan(M) {
+      this.rooms = M.rooms || {};
+      this.links = M.links || [];
+      this.doorList = M.doors || [];
+      this.elevatorPlan = M.elevator || null;
+      const n = Math.max(0, ...Object.values(this.rooms).map(r => r.floor)) + 1,
+        on = f => Object.values(this.rooms).filter(r => r.floor === f);
+      /** height of every storey, and its outline for the dollhouse view */
+      this.floors = M.floors || M.elevator?.floors || Array.from({ length: n }, (_, f) => Math.min(...on(f).map(r => r.y)));
+      this.footprints = M.footprints || Array.from({ length: n }, (_, f) => on(f).map(r => r.polygon));
+    }
     _group(room) {
       let g = this.groups[room];
       if (!g) {

@@ -5,7 +5,7 @@ Everything about one model that is not geometry. The file exports one object; `i
 ```js
 export default {
   id: 'cabin',
-  World: RoomsWorld,                                   // or LayeredWorld: outdoors only
+  World: RoomsWorld,                                   // or LayeredWorld: outdoors only, HouseWorld: matched to photos
   assets: new URL('./assets/', import.meta.url).href,
   times: TIMES, looks: LOOKS, quality: QUALITY,
   settings: { … }, page: { … }, tour: keyTrack({ … }),

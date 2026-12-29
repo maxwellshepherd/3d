@@ -90,12 +90,14 @@
   /** all materials -> { key: {src, props, uni} }; the full records stay here for T.record(key) */
   T.dump = async () => {
     const THREE = await T.three(), R = T.rec = {}, out = {}, by = {}, looks = {}; T.nameTextures(); const props = W().renderer.properties;
-    for (const [m, i] of T.materials()) { let k = i.key, n = 2; while (R[k]) k = i.key + '~' + n++; const r = R[k] = T.material(m, THREE); r.from = i.from; r.name = m.name; r.type = m.type; r.room = m.userData?.room ?? m.userData?.state ?? null; r.atlas = m.userData?.atlas ?? null; const pg = props.get(m).programs; r.programs = pg ? [...pg.keys()].map(T.hash) : [];
+    for (const [m, i] of T.materials()) { let k = i.key, n = 2; while (R[k]) k = i.key + '~' + n++; const r = R[k] = T.material(m, THREE); r.from = i.from; r.name = m.name; r.type = m.type; r.room = m.userData?.room ?? m.userData?.state ?? null; r.atlas = m.userData?.atlas ?? null; const pg = props.get(m).programs; r.programs = pg ? [...pg.keys()].map(T.hash) : []; r.drawn = T.drawn(m, props);
       for (const q of r.programs) ((by[q] ||= {})[r.v + r.f] ||= []).push(k); if (r.ck) { const sig = T.hash([m.type, r.ck, ...['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'lightMap', 'alphaMap'].map(q => m[q] ? 1 + m[q].channel : 0), m.side, m.alphaTest > 0, m.alphaToCoverage, m.transparent, m.vertexColors, m.blending].join()); ((looks[sig] ||= {})[r.v + r.f] ||= []).push(k); }
-      out[k] = { ...digest(r), from: r.from, canon: [r.type, r.name, r.room, r.atlas].join('|') }; }
+      out[k] = { ...digest(r), drawn: r.drawn, from: r.from, canon: [r.type, r.name, r.room, r.atlas].join('|') }; }
     // two materials with one program key but different source: three.js would give both the shader of whichever came first
     const clash = (g, how) => Object.entries(g).filter(([, s]) => Object.keys(s).length > 1).map(([, s]) => ({ how, sets: Object.values(s).map(L => L.slice(0, 4)), src: Object.keys(s) })); return { mats: out, clashes: [...clash(by, 'shares a compiled program'), ...clash(looks, 'same customProgramCacheKey and same features')] };
   };
+  /** the text of the program a material is really drawn with: another one than its own where two materials share a key */
+  const DRAWN = new Map(); T.drawn = (m, props) => { const p = props.get(m).currentProgram; if (!p) return null; let d = DRAWN.get(p); if (!d) { const gl = W().renderer.getContext(), S = gl.getAttachedShaders(p.program) || [], of = t => S.find(s => gl.getShaderParameter(s, gl.SHADER_TYPE) === t); DRAWN.set(p, d = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map(t => T.glsl(gl.getShaderSource(of(t)))).join()); } return d; };
   T.record = k => T.rec[k];
   /** the finished source of every program as the driver has it, defines included */
   T.programs = () => { const r = W().renderer, gl = r.getContext(), out = []; T.prog = {}; const now = new Set(); for (const m of T.materials().keys()) { const p = r.properties.get(m).currentProgram; if (p) now.add(p); } for (const p of r.info.programs) { const S = gl.getAttachedShaders(p.program) || [], v = S.find(s => gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.VERTEX_SHADER), f = S.find(s => gl.getShaderParameter(s, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER); out.push({ name: p.name, v: v ? T.glsl(gl.getShaderSource(v)) : '', f: f ? T.glsl(gl.getShaderSource(f)) : '', used: p.usedTimes, now: now.has(p) }); } return out; };
@@ -106,7 +108,7 @@
   /** the numbers of every material right now; T.values(name, keys) gives them back */
   T.keep = async name => { const THREE = await T.three(), S = (T.kept ||= {})[name] = {}, out = {}; for (const [m, i] of T.materials()) { let k = i.key, n = 2; while (S[k]) k = i.key + '~' + n++; const r = T.numbers(m, THREE); S[k] = r; out[k] = T.hash(JSON.stringify(r)); } return out; };
   T.uniforms = m => { const c = T.uniCache ||= new WeakMap(); let U = c.get(m); if (!U) { const s = { uniforms: {}, vertexShader: '', fragmentShader: '' }; m.onBeforeCompile(s, W().renderer); c.set(m, U = { ...(m.uniforms || {}), ...s.uniforms }); } return U; };
-  T.numbers = m => { const U = T.uniforms(m), o = {}; for (const k in U) { const v = U[k].value; if (v !== null && !isTex(v)) o[k] = flat(v); } for (const k of ['emissiveIntensity', 'opacity', 'envMapIntensity', 'roughness', 'metalness', 'visible']) if (k in m) o['.' + k] = m[k]; for (const k of ['color', 'emissive']) if (m[k]) o['.' + k] = m[k].toArray(); return o; };
+  T.numbers = m => { const U = T.uniforms(m), o = {}; for (const k in U) { const v = U[k].value; if (v !== null && !isTex(v)) o[k] = flat(v); } for (const k of ['emissiveIntensity', 'opacity', 'envMapIntensity', 'roughness', 'metalness', 'visible']) if (k in m) o['.' + k] = m[k]; for (const k of ['color', 'emissive']) if (m[k]) o['.' + k] = m[k].toArray(); return Object.fromEntries(Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1)); };
   T.values = (name, k) => T.kept[name][k];
   // ------------------------------------------------------------------ scene
   T.meshes = () => {

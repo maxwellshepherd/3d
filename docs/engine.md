@@ -106,7 +106,9 @@ Later parts can call earlier ones with `super`. Methods with `_` in front are fo
 | `features/doors.js` | doors, elevator | `_castAgain()` |
 | `features/room_probes.js`, `mirrors.js`, `floor_mirror.js` | reflections inside | `_probeLight(room)`, `_probeStrength(material)`, `_afterOutside()` |
 | `features/cutaway.js`, `picking.js`, `screens.js` | dollhouse, clicking, TVs | `_cutAt(material)` |
-| `features/seen.js` | leaves out what a precomputed table says cannot be seen (Carolina Surf) | |
+| `features/seen.js` | leaves out what a precomputed table says cannot be seen (`HouseWorld`) | |
+| `features/two_suns.js`, `pool.js`, `light/photo.js`, `photo_surface.js` | sun, pool, balance and surface rules of `HouseWorld` | `light` of the model |
+| `scenery/coast.js` | sea, dunes, cottages, tree lines, land for the `scenery` function of a model | |
 | `light/layers.js`, `rooms.js`, `surfaces.js` | how surfaces are lit | traits, see below |
 
 ### One frame of `LayeredWorld` / `RoomsWorld`
@@ -117,7 +119,7 @@ state dissolve → move → doors → `onUpdate` functions → camera → movers
 
 1. Put it into `engine/features/<name>.js` when more than one model could use it, or into the model's folder when not.
 2. Nothing about one place belongs into `engine/`: names, coordinates and special cases go into `models/<id>/`.
-3. Compose it: `class MyWorld extends mix(RoomsWorld, Aquarium) {}` and name it as `World` in `model.js`. A model can use its own world class; Carolina Surf does.
+3. Compose it: `class MyWorld extends mix(RoomsWorld, Aquarium) {}` and name it as `World` in `model.js`. Try settings and rules first: both big models do without a class of their own.
 4. Everything a surface shader depends on must be in its traits or its `customProgramCacheKey`. Two different texts under one key end up sharing one program, and which of the two wins depends on the loading order.
 5. Run the tests ([testing.md](testing.md)): a change to the engine is a change to every model.
 
@@ -136,13 +138,13 @@ surface(name, D, inst) {
 
 ## The two ways light is baked
 
-| | Layers (`LayeredWorld`, `RoomsWorld`) | Carolina Surf |
+| | Layers (`LayeredWorld`, `RoomsWorld`) | Two maps (`HouseWorld`) |
 |---|---|---|
-| Light maps per surface | three: open sky, bounced sun, lamps | two: daylight, lamps |
+| Light maps per surface | open sky, bounced sun, lamps | daylight, lamps |
 | Time of day | every time comes from one bake, by mixing the layers | the day map recoloured |
-| Sun | live, with shadow maps | live, with shadow maps |
+| Sun | live, one place | live, cross-fades between a place for indoors and one for outdoors |
 | States before / after | yes | no |
-| Rooms | balanced by a rule, with few numbers to set | balanced by hand, room by room, against listing photos |
-| For | all new models | this house |
+| Rooms | balanced by a rule with few numbers | a target per room, and rules per material and room |
+| For | most models, gardens, anything with a changing sun | houses that have to match photographs |
 
-Carolina Surf keeps its own light and file format because its look was tuned to its photos over many rounds. Everything else in it (rooms, doors, elevator, mirrors, dollhouse, page, sound core, tour, touch) is the shared code.
+Both share rooms, doors, elevator, mirrors, dollhouse, page, sound core, tour and touch. More on the second: [house-world.md](house-world.md).

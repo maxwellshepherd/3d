@@ -46,15 +46,7 @@ export class RoomsWorld extends mix(LayeredWorld, Rooms, Doors, Mirrors, Screens
   }
   async _ingest() {
     const M = this.M;
-    this.rooms = M.rooms || {};
-    this.links = M.links || [];
-    this.doorList = M.doors || [];
-    this.elevatorPlan = M.elevator || null;
-    const n = Math.max(0, ...Object.values(this.rooms).map(r => r.floor)) + 1,
-      on = f => Object.values(this.rooms).filter(r => r.floor === f);
-    /** height of every storey, and its outline for the dollhouse view */
-    this.floors = M.floors || Array.from({ length: n }, (_, f) => Math.min(...on(f).map(r => r.y)));
-    this.footprints = M.footprints || Array.from({ length: n }, (_, f) => on(f).map(r => r.polygon));
+    this._plan(M);
     this.places = this.views;
     this.seats = M.outdoorSeats || [];
     this.outdoor = this._group('SITE');

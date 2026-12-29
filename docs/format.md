@@ -1,6 +1,6 @@
 # Files of a model (scene package, version 1)
 
-The kit writes these files. This page is for other tools that want to write or read them. The reader is `engine/features/scene.js`, the writer `kit/pack.py`. Carolina Surf uses an older format of its own (`house.glb`, `house.json`), read by `models/carolina-surf/world.js`.
+The kit writes these files. This page is for other tools that want to write or read them. The reader is `engine/features/scene.js`, the writer `kit/pack.py`. `HouseWorld` reads other files: [house-world.md](house-world.md).
 
 Coordinates in all files: metres, x east, **y up, z south**. (Only `scene.py` has z up and y north.)
 
