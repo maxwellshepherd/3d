@@ -2,8 +2,7 @@
  * HouseWorld: a house to walk through that is matched to photographs. Baked daylight and lamplight are balanced room by room like a listing photo, single surfaces and rooms can be
  * corrected by rules, floors mirror the windows, two suns cross-fade between indoors and outdoors. Everything about one house is in its model.js: `light`, `times`, `looks`, `scenery`,
  * `open`, `liftRoom`, `settings`. Guide and file format: docs/house-world.md
- *   import model from './model.js';
- *   const house = await model.World.create({ canvas, assets: model.assets }, model);
+ *   const house = await model.World.create({ canvas, assets: model.assets }, model);      // model: what models/<id>/model.js exports
  */
 import * as THREE from 'three';
 import { World } from '../core/world.js';
