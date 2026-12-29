@@ -118,8 +118,10 @@ export const Doors = Base =>
           const s = dt * (d.type === 'slide' ? 1.5 : 1.9);
           d.open = d.target > d.open ? Math.min(d.target, d.open + s) : Math.max(d.target, d.open - s);
           const k = d.open * d.open * (3 - 2 * d.open);
-          if (d.type === 'hinge') d.node.rotation.y = d.angle * D2R * k;
-          else {
+          if (d.type === 'hinge') {
+            d.node.rotation.y = d.angle * D2R * k;
+            for (const f of d.followers) f.n.rotation.y = d.node.rotation.y; // the pane of a glass door
+          } else {
             const v = (d.sv ||= V3(...d.slide));
             d.node.position.copy(d.home).addScaledVector(v, k);
             for (const f of d.followers) f.n.position.copy(f.home).addScaledVector(v, k);

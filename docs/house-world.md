@@ -40,6 +40,7 @@ export default {
       dOut: [0.02, 0.026, 0.04], nOut: 6, veg: 0.25, exp: [1, 1.7], haze: [0.014, 0.018, 0.028], fog: 1.2e-3, amb: [0.01, 0.013, 0.02],
     },
   },
+  looks: { natural: { film: 0.85, mood: 0.6, contrast: 1.1 } },
   quality: {
     low: { shadow: 2048, ratio: 1.5, msaa: 4, bloom: false, mirror: 256, planar: 0, probe: 256, aniso: 4, fullLight: 'm', fullTex: false },
     medium: { shadow: 4096, ratio: 1.25, msaa: 4, bloom: true, mirror: 512, planar: 0.4, ao: 0.5, probe: 256, aniso: 8, fullLight: true, fullTex: false },
@@ -64,7 +65,7 @@ export default {
 };
 ```
 
-The first place is `settings.start`, otherwise the first of `exterior.spawns`. `looks` may be left out. A room without rules is white where the kit's material is white; begin with the rules for walls, ceilings and floors.
+The first place is `settings.start`, otherwise the first of `exterior.spawns`. `looks` needs at least one entry. A room without rules is white where the kit's material is white; begin with the rules for walls, ceilings and floors.
 
 ### light
 
@@ -72,6 +73,7 @@ The first place is `settings.start`, otherwise the first of `exterior.spawns`. `
 |---|---|
 | `surfaces` | rules, see below |
 | `look` | name of the look to start with |
+| `softEdges` | `true` only for Carolina Surf, which keeps its exact look: thin door edges between a dim and a bright room may show faint dots |
 | `main` | the room whose balance is shared by all rooms that open into it without a door. A small house needs none |
 | `open`, `like` | rooms that always belong to these; `{ void: 'hall' }`: takes the balance of the other one |
 | `shadow` | `box` around everything that throws shadows, `center`, `distance`, `back`. A tight box gives sharp shadows |

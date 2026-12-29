@@ -39,7 +39,7 @@ def hut(**k):
     h.room('a', 'Room A', 'common', [(-2.8, -1.8), (-.06, -1.8), (-.06, 1.8), (-2.8, 1.8)])
     h.room('b', 'Room B', 'bed', [(.06, -1.8), (2.8, -1.8), (2.8, 1.8), (.06, 1.8)])
     h.door('a', 'b', (0, 0), **k)
-    h.door('a', 'EXT', (-1.5, -1.9), into='a')
+    h.door('a', 'EXT', (-1.5, -1.9), into='a', style='glass')
     h.window('b', (1.5, 1.9), 1.2)
     h.build()
     r = obj('lid', cat='structure', coll='mesh')
@@ -276,6 +276,116 @@ def test_pixels_of_a_texture_do_not_change_the_light():
     textures.SPECS.clear()
     textures.SPECS.update(old)
     assert d[0][0] == d[1][0] != d[2][0] and d[0][1] != d[1][1]
+
+
+def furnished():
+    """the hut with what a HouseWorld treats in its own way"""
+    new_scene('hut', states=('before', 'after'), near=(-6, -6, 6, 6))
+    ground()
+    mat('look', '#eeeeee', kind='mirror')
+    mat('show', '#101010', kind='tv')
+    mat('leafy', '#446633', alpha='MASK', kind='leaf')
+    hut()
+    o = obj('looking_glass', 'a', 'fixture', at=T(-2.79, 0, 1.4, 90))
+    o.box('white', (-.4, .001, -.4), (.4, .02, .4))
+    o.rect('look', (-.35, -.001, -.35), (.7, 0, 0), (0, 0, .7))
+    obj('tv', 'b', 'electronics', at=T(1, -1.7, 1, 180)).screen('show', (-.5, 0, 0), (1, 0, 0), (0, 0, .6))
+    f = obj('fan', 'b', 'fixture', at=T(1.5, 0, 2.2), dyn=mover('spin', 'fan', speed=2))
+    f.box('white', (-.5, -.05, 0), (.5, .05, .01))
+    obj('door9_sign', 'a', 'decor').box('white', (-1, -1.79, 1), (-.8, -1.78, 1.2))
+    obj('later', state='after').box('white', (4, 4, 0), (5, 5, 1))
+    c = obj('chair', 'a', 'furniture', at=T(-1, 1, 0))
+    c.box('white', (-.2, -.2, 0), (.2, .2, .45))
+    seat(c, 0, 0, .45, 0)
+    for l in (0, 1):
+        with proto('bush', l):
+            o = obj('bush', cat='plant')
+            for k in range(9 if l == 0 else 2):
+                o.rect('leafy', (-.3, k * .01, 0), (.6, 0, 0), (0, 0, .8))
+    place('bush', [(4, -3, 0), (5, -3, 0, 90), (-60, 0, 0), (0, 5000, 0)])
+    fire(4, 0, 0)
+    view('out', 'Outside', 0, -5, 0, 0)
+    view('in', 'Inside', -2, 0, 0, 0)
+    return prepared()
+
+
+def test_house_files():
+    """what a HouseWorld reads: names, rooms, doors, one state"""
+    from kit import pack_house as ph
+    s = furnished()
+    x = ph.Shapes(s, 'before', 40)
+    parts, name = x.files()
+    assert set(parts) == {'floor0', 'exterior', 'site', 'plants'}
+    J = ph.describe(s, x, name, lambda n: True, parts)
+    json.dumps(J, allow_nan=False)
+    G = {q[0]: q for b in parts.values() for q in ph.read(b)}
+    assert sum(len(ph.read(b)) for b in parts.values()) == len(G) and 'later' not in G
+    # doors: the leaf turns round its pivot, nothing else is called door<n>
+    D = {d['object']: d for d in J['doors']}
+    assert set(D) == {'door0', 'door1'}
+    assert np.allclose(G['door0'][2], D['door0']['pivot']) and G['door0'][1]['dyn']['type'] == 'hinge'
+    assert all(n.split('_')[0] in D for n in G if n[:4] == 'door' and n[4].isdigit()) and 'a_door9_sign' in G
+    assert D['door1']['followers'] == ['door1_glass'] and G['door1_glass'][2] == G['door1'][2] and G['door1_glass'][1]['dyn'] == dict(type='follow', target='door1', rooms=['a', 'EXT'])
+    lo = np.min([A['POSITION'].min(0) for _, A, _ in G['door0'][3]], 0) + D['door0']['pivot']
+    assert np.allclose(lo, D['door0']['min'], atol=2e-3)
+    # frames of outside openings are divided, those between rooms are not
+    room = lambda n: {q[1]['room'] for k, q in G.items() if n in k}
+    assert room('window') == {'b', 'EXT'} and room('door1_frame') == {'a', 'EXT'} and room('door0_frame') == {'a'}
+    assert G['lid'][1]['room'] == 'EXT' and G['ground'][1] == {**G['ground'][1], 'room': 'SITE', 'category': 'terrain'}
+    # the four names, each on a node the viewer can handle
+    use = {m: q for q in G.values() for m, _, _ in q[3]}
+    assert use['mirror'][1]['category'] == 'mirror' and use['mirror'][2] is None and use['screen'][1]['category'] == 'electronics' and use['glass'][1]['category'] == 'glass'
+    P = use['screen'][3][0][1]['POSITION']
+    assert P[0, 1] == P[1, 1] < P[2, 1] == P[3, 1] and np.allclose(P[0], P[3], atol=1e-6) is False and np.allclose(P[0, ::2], P[3, ::2])
+    assert G['fan'][1]['dyn'] == dict(type='spin', speed=2) and 'flame' in G
+    for n, e, _, prims in G.values():
+        for m, A, F in prims:
+            assert m in J['materials'] and F.max() < len(A['POSITION']) == len(A['NORMAL']) == len(A['TEXCOORD_0'])
+            assert ('atlas' in e) == ('TEXCOORD_1' in A), n
+    # plants: the near ones, in the form the limit allows, turned and moved
+    n = sum(len(F) for q in G.values() if q[1]['category'] == 'plant' for _, _, F in q[3])
+    assert 0 < n <= 40 and any('left out' in q for q in x.notes)
+    assert list(J['exterior']['spawns']) == ['out'] and J['rooms']['a']['seats'][0]['object'] == 'chair' and abs(J['rooms']['a']['seats'][0]['yaw']) == 0 and J['files']['site'] == 'site.glb' and J['atlases'] == len(x.atlas)
+    assert np.isclose(np.linalg.norm(J['sun']['direction']), 1, atol=1e-4) and J['sun']['direction'][1] > 0
+
+
+def test_house_light():
+    """light maps: brightness comes back out, dim rooms keep their detail"""
+    from kit import lightmap, pack_house as ph
+    s = furnished()
+    x = ph.Shapes(s, 'before', 40)
+    assert [k for _, k in x.atlas.values()] == [f'{a}_{st}' for a, st in lightmap.passes(s) if st == 'before']
+    day = dict(sky=[2, 2, 2], bounce=[1, 1, 1])
+    raw = {}
+    for a, (n, key) in x.atlas.items():
+        lab, _ = lightfix.labels(s.charts, a, s.atlases[a]['h'])
+        level = np.r_[0, [dict(a=.01, b=1.).get(r, 3.) for r in x.home]][lab]
+        for l, k in (('sky', 1.), ('sun', .5), ('lamp', .2)):
+            raw[f'{key}_{l}'] = np.repeat((k * level)[..., None], 3, 2).astype('f4')
+    R, maps = ph.coded(s, x, raw, day)
+    for n, v, lab in maps:
+        a = next(a for a, q in x.atlas.items() if q[0] == int(n[0]))
+        for r in ('a', 'b', 'EXT'):
+            m = np.isin(lab, np.flatnonzero((x.where == r) & (s.charts[:, 0] == a)) + 1)
+            if m.any():
+                got = lightmap.decode(np.rint(lightmap.encode(v[m]) * 255) / 255) * R[n] * R.get(f'{n}|{r}', 1)
+                want = dict(a=.01, b=1.).get(r, 3.) * (2.5 if n[-1] == 'D' else .2) / np.pi
+                assert np.abs(got / want - 1).max() < .02, (n, r)
+    m = ph.room_light(s, dict(a=dict(sky=[1, 1, 1], sun=[2, 2, 2], lamp=[3, 3, 3])), day)
+    assert np.allclose(m['a']['d'], 4 / np.pi, atol=1e-4) and np.allclose(m['a']['n'], 3 / np.pi, atol=1e-4) and m['b']['d'] == [0, 0, 0]
+
+
+def test_house_wants_a_known_state():
+    from kit import pack_house as ph
+    new_scene()
+    ground()
+    s = prepared()
+    assert ph.choose_state(s) == 'before'
+    try:
+        ph.choose_state(s, 'after')
+    except SystemExit:
+        return
+    raise AssertionError('no message')
 
 
 if __name__ == '__main__':

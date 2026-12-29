@@ -67,8 +67,9 @@ def files():
     return {n + e for n in textures.SPECS for e in textures.parts_of(n)}
 
 
-def build_textures(s):
-    """draw and encode what is new or changed; returns the names that belong to no declared texture"""
+def build_textures(s, down=False):
+    """draw and encode what is new or changed; returns the names that belong to no declared texture. down: bump maps count green
+    downwards, as HouseWorld reads them"""
     P, A, S_ = s.work + 'tex/', s.assets + 'tex/', s.work + 'small/tex/'
     for d in (P, A, S_):
         os.makedirs(d, exist_ok=True)
@@ -77,7 +78,8 @@ def build_textures(s):
     stamps = json.load(open(P + 'stamps.json')) if os.path.exists(P + 'stamps.json') else {}
     lost = sorted(n for n in want if n not in files())
     src = sorted({n if n in textures.SPECS else n[:-2] for n in want if n not in lost})
-    todo = [n for n in src if stamps.get(n) != textures.digest(n) + CODEC or not all(os.path.exists(A + n + e + '.ktx2') and os.path.exists(P + n + e + '.png')
+    stamp = lambda n: textures.digest(n) + CODEC + ('d' if down and n + '_n' in want else '')
+    todo = [n for n in src if stamps.get(n) != stamp(n) or not all(os.path.exists(A + n + e + '.ktx2') and os.path.exists(P + n + e + '.png')
                                                                          and os.path.exists(S_ + n + e + '.ktx2') for e in textures.parts_of(n) if n + e in want)]
 
     def one(n):
@@ -96,12 +98,17 @@ def build_textures(s):
                 im = im.resize(size, Image.LANCZOS)
                 im.save(P + f + '.png')
                 w, h = size
-            picture(P + f + '.png', A + f + '.ktx2', k, al)
             q = max(1, min(8, max(w, h) // (256 if k == 'map' else 128)))
             with tempfile.TemporaryDirectory() as t:
+                if down and k == 'nrm':
+                    v = np.array(im.convert('RGB'))
+                    v[..., 1] = 255 - v[..., 1]
+                    im = Image.fromarray(v)
+                im.save(t + '/a.png', compress_level=1)
+                picture(t + '/a.png', A + f + '.ktx2', k, al)
                 im.resize(tuple(max(4, v // q // 4 * 4) for v in (w, h)), Image.LANCZOS).save(t + '/s.png')
                 picture(t + '/s.png', S_ + f + '.ktx2', k, al)
-        return n, textures.digest(n) + CODEC
+        return n, stamp(n)
     with ThreadPoolExecutor(8) as ex:
         for n, d in ex.map(one, todo):
             stamps[n] = d
@@ -169,7 +176,7 @@ def squeeze(path):
 
 
 def squeeze_all(s):
-    F = glob.glob(s.assets + '*/*.ktx2') + glob.glob(s.work + 'small/*/*.ktx2')
+    F = glob.glob(s.assets + '*/*.ktx2') + glob.glob(s.assets + 'lm/m/*.ktx2') + glob.glob(s.work + 'small/*/*.ktx2')
     with ThreadPoolExecutor(8) as ex:
         n = sum(ex.map(squeeze, F))
     s.say(f'repacked {len(F)} files without loss, {n / 1e6:.2f} MB saved')

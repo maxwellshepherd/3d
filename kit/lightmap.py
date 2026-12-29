@@ -120,8 +120,6 @@ def estimate(s, state, P, N, n=24):
 
 def draft(s):
     """light within seconds: own coarse layout, one bounce"""
-    from . import pack
-    maps = []
     raw = {}
     for a, st in passes(s):
         h = s.atlases[a]['h']
@@ -139,7 +137,16 @@ def draft(s):
             m, _ = lightfix.boxmean(v, lab, lab > 0)
             raw[f'{a}_{st}_{l}'] = lightfix.gutter(np.where(lab[..., None] > 0, m, v), lab)
     probes = {st: estimate(s, st, s.probes, np.tile((0, 0, 1.), (len(s.probes), 1)), 16) for st in s.states}
-    return write(s, raw, {}, probes, quick=True)
+    f = s.work + 'bake_estimate/'
+    shutil.rmtree(f, ignore_errors=True)
+    os.makedirs(f)
+    for k, v in raw.items():
+        np.save(f + k + '.npy', v.astype('f2'))
+    for st, v in probes.items():
+        for z, l in enumerate(LAYERS):
+            np.save(f + f'probe_{st}_{l}.npy', v[z].astype('f4'))
+    open(s.work + 'light/from', 'w').write('estimate')
+    return raw, {}, probes
 
 
 # ---------------------------------------------------------------- files

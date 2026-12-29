@@ -149,6 +149,15 @@ def surfaces(s, cell=.25):
     return dict(x0=x0, z0=-y1, nx=nx, nz=nz, c=cell, d=''.join(map(str, np.where(j < 0, 0, own[np.maximum(j, 0)]))))
 
 
+def storeys(s):
+    """height of every storey, and its outer outlines"""
+    R = s.S.rooms.values()
+    on = lambda f: [r for r in R if r['floor'] == f]
+    n = max(r['floor'] for r in R) + 1
+    return dict(floors=[round(min([r['z'] for r in on(f)] or [0]), 4) for f in range(n)],
+                footprints=[[[[round(x, 4), round(-y, 4)] for x, y in P] for P in s.S.footprints.get(f) or [r['poly'] for r in on(f)]] for f in range(n)])
+
+
 def write(s, have=lambda n: True, light=None):
     """scene.json, scene.bin.gz and the colliders. light: dict with roomLight from the bake"""
     S, blob, B, objs = s.S, Blob(), {}, []
@@ -215,11 +224,7 @@ def write(s, have=lambda n: True, light=None):
                             **({'state': v['state']} if v['state'] else {})) for k, v in S.views.items()},
              start=S.start, sun=list(S.opt['sun']))
     if s.rooms:
-        n = max(r['floor'] for r in S.rooms.values()) + 1
-        on = lambda f: [r for r in S.rooms.values() if r['floor'] == f]
-        J['floors'] = [round(min([r['z'] for r in on(f)] or [0]), 4) for f in range(n)]
-        J['footprints'] = [[[[round(x, 4), round(-y, 4)] for x, y in P] for P in S.footprints.get(f) or [r['poly'] for r in on(f)]] for f in range(n)]
-        J.update(rooms=s.rooms, links=[list(l) for l in S.links], doors=rooms.doors(s),
+        J.update(storeys(s), rooms=s.rooms, links=[list(l) for l in S.links], doors=rooms.doors(s),
                  outdoorSeats=[rooms.seat(q) for q in S.seats if not q['room']])
     elif S.seats:
         J['outdoorSeats'] = [rooms.seat(q) for q in S.seats]

@@ -160,7 +160,7 @@ export class HouseWorld extends mix(
         ),
       ]),
       coll = this._gz('collider.bin');
-    const seen = this._gz('seen.bin').catch(e => {
+    const seen = M.seen === false ? null : this._gz('seen.bin').catch(e => {
       console.warn('no visibility table, everything is drawn', e.message);
       return null;
     });

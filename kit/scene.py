@@ -25,7 +25,11 @@ class Scene:
                      indoor_states=False,      # with two states: rooms baked for each of them (when the change matters indoors)
                      direction=True,           # direction maps for indoor surfaces
                      bounce_saturation=.6,     # colour that bounced light keeps in the bake
-                     separate=True, turn=False, surf=None)
+                     separate=True, turn=False, surf=None,
+                     world='rooms',            # or 'house': files for a HouseWorld, which has one state and one daylight
+                     state=None,               # house: which state (default: the first)
+                     daylight=dict(sky=(1.69, 1.67, 1.64), bounce=(1.8, 1.72, 1.58)),      # house: strength of the sky and of the bounced sun
+                     plants=250_000)           # house: most triangles for all plants
         s.opt.update(k)
 
 

@@ -28,6 +28,18 @@ Run from the folder that holds `kit/`:
 
 Every step does only what is new. Textures are drawn again when their settings or their code change. A bake consists of short jobs (one atlas, one state, one layer); each result is kept, so an interrupted bake goes on where it stopped, and Blender gives the graphics card back every four minutes. The untouched results of Cycles stay beside the cleaned ones (`raw_*.npy`): after a change of the cleaning (raise `VERSION` in `bake.py`) only that is done again. The size of a texture in pixels does not count for the light. Old results are removed when all new ones are there. Work files lie in `models/x/.build` and can be deleted; the next bake then starts from nothing.
 
+### For a HouseWorld
+
+`python3 -m kit pack models/x --world house` writes the files of [docs/house-world.md](../docs/house-world.md) from the same scene and the same finished bake; the other steps take the option too. `world='house'` in `new_scene` makes it the default. A model has the files of one world at a time; `pack --world rooms` goes back without a new bake.
+
+| Option | in `new_scene` | |
+|---|---|---|
+| `--state after` | `state` | the one state that is shown, default the first |
+| `--sky r,g,b`, `--bounce r,g,b` | `daylight=dict(sky=…, bounce=…)` | strength of the sky and of the bounced sun in the daylight map. Default: 1.69,1.67,1.64 and 1.8,1.72,1.58, a clear day (`skyL`, `bounceL` of a time in `RoomsWorld`) |
+| `--plants n` | `plants` | most triangles for all plants, default 250000 |
+
+What is different there: doors are renamed `door<n>`; frames in outer walls are divided into an inner and an outer part; plants are ordinary shapes, the ones that look large in full, others in the simple form, tufts of grass mostly left out; gates, parasols and covers stand still in their first position; there is one fire; views inside rooms are not used, every room has its arrival. The kit says what it left out.
+
 **Order that saves time:** shapes with `draft` until they are right, `check` clean, one draft bake, then the final one.
 
 ## A scene
@@ -63,6 +75,7 @@ for x in (-.72, .72):
 | `indoor_states` | bake the rooms for both states; off: once, which halves the largest files |
 | `direction` | direction maps for indoor surfaces, on |
 | `bounce_saturation` | how much colour bounced light keeps, .6 |
+| `world`, `state`, `daylight`, `plants` | for a `HouseWorld`, see above |
 
 ### Things
 

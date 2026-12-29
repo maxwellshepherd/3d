@@ -277,7 +277,7 @@ function write(e) {
     f =
       f.slice(0, i) +
       'uniform vec3 uD2,uNS2; uniform float uER2,uLamp2; uniform vec4 uCon2; varying float vSd;\n' +
-      f.slice(i).replace(/\b(uD|uNS|uER|uLamp|uCon)\b/g, 'mix($1,$12,vSd)');
+      f.slice(i).replace(/\b(uD|uNS|uER|uLamp|uCon)\b/g, e.softEdges ? 'mix($1,$12,vSd)' : 'mix($1,$12,clamp(vSd,0.,1.))');
   }
   return { vertexShader: v, fragmentShader: f };
 }

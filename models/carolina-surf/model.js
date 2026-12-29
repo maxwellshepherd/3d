@@ -21,6 +21,7 @@ export default {
   oldNames: { dusk: 'sunset' },
   light: {
     surfaces,
+    softEdges: true,
     look: 'classic',
     main: 'GT',
     open: ['STAIR', 'EL'],

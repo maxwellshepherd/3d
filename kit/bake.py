@@ -163,16 +163,43 @@ def run(s, quality='final', only=None):
         j = f.rsplit('.', 1)[0]
         if f.endswith('.npy') and (j[-10:] not in {h[:10] for h in jobs.values()} if f.startswith('raw_') else j not in jobs):
             os.remove(folder + f)
-    get = lambda j: np.load(folder + j + '.npy').astype('f4')
-    raw = {j: get(j) for j in jobs if j[0] != 'p' and j.split('_')[2] in lightmap.LAYERS}
-    direction = {j: get(j) for j in jobs if j.split('_')[2] in ('dday', 'dlamp')}
-    probes = {st: np.stack([get(f'probe_{st}_{l}') for l in lightmap.LAYERS]) if len(s.probes) else np.zeros((3, 0, 3)) for st in s.states}
-    for k in raw:                                                   # wide surfaces: take out the faint clouds the denoiser leaves
-        raw[k] = calm(raw[k], s, int(k.split('_')[0]))
-    maps, room = lightmap.write(s, raw, direction, probes, quick=quality == 'draft')
     s.save_layout()
-    s.say(f'light: {len(maps)} maps, {sum(os.path.getsize(s.assets + "lm/" + m + ".ktx2") for m in maps) / 1e6:.1f} MB, {time.time() - t:.0f} s in all')
-    return maps, room
+    open(s.work + 'light/from', 'w').write(quality)
+    s.say(f'baked in {time.time() - t:.0f} s')
+    return stored(s)
+
+
+def last(s):
+    """files of the last bake, or of the last quick estimate: {name: path}, or None when they do not fit the light layout"""
+    f = s.work + 'light/from'
+    have = [q for q in (*QUALITY, 'estimate') if os.path.exists(s.work + f'bake_{q}/0_{lightmap.passes(s)[0][1]}_lamp.npy')] if s.atlases else []
+    q = open(f).read() if os.path.exists(f) else 'final' if 'final' in have else next(iter(have), None)
+    if q not in have:
+        return None
+    path = lambda j: s.work + f'bake_{q}/{j}.npy'
+    names = [f'{a}_{st}' for a, st in lightmap.passes(s)]
+    want = [f'{n}_{l}' for n in names for l in lightmap.LAYERS] + [f'probe_{st}_{l}' for st in s.states for l in lightmap.LAYERS if len(s.probes)]
+    want += [j for n in names for j in (n + '_dday', n + '_dlamp') if os.path.exists(path(j))]
+    if not all(os.path.exists(path(j)) for j in want):
+        return None
+    if any(np.load(path(j), mmap_mode='r').shape[0] != s.atlases[int(j.split('_')[0])]['h'] for j in want if j.endswith(('sky', 'sun', '_lamp')) and j[0] != 'p'):
+        return None
+    return {j: path(j) for j in want}
+
+
+def stored(s):
+    """the light itself: (raw, direction, probes), or None"""
+    F = last(s)
+    if not F:
+        return None
+    get = lambda j: np.load(F[j]).astype('f4')
+    raw = {j: get(j) for j in F if j[0] != 'p' and j.split('_')[2] in lightmap.LAYERS}
+    direction = {j: np.nan_to_num(get(j), nan=1.) for j in F if j.split('_')[2] in ('dday', 'dlamp')}      # where no lamp shines there is no direction
+    probes = {st: np.stack([get(f'probe_{st}_{l}') for l in lightmap.LAYERS]) if len(s.probes) else np.zeros((3, 0, 3)) for st in s.states}
+    if 'bake_estimate' not in next(iter(F.values())):
+        for k in raw:                                               # wide surfaces: take out the faint clouds the denoiser leaves
+            raw[k] = calm(raw[k], s, int(k.split('_')[0]))
+    return raw, direction, probes
 
 
 def calm(v, s, a):

@@ -10,6 +10,7 @@ import { SURFACES, traitsOf, surfaceShader } from './photo_surface.js';
 /** settings of `light` in a model.js */
 export const PHOTO_LIGHT = {
   /** rules for surfaces, after those of the engine */ surfaces: [],
+  /** older models: doors between a dim and a bright room may show faint dots along their edges */ softEdges: false,
   /** the look to start with; the first of `looks` when empty */ look: null,
   /** the room whose balance all rooms share that open into it without a door */ main: null,
   /** rooms that always belong to these, linked or not */ open: [],
@@ -183,6 +184,7 @@ export const PhotoLight = Base =>
           ext,
           box: !!box,
           pair: !!pair,
+          softEdges: !!pair && this.photo.softEdges,
           mirror: name === 'mirror',
           metal: d.metalness > 0.5,
           bumpy: !!d.normalMap,
