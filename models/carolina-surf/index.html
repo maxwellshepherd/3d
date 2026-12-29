@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carolina Surf: walk the house</title>
+<meta name="description" content="Walk through Carolina Surf, a 22-bedroom oceanfront house in Kill Devil Hills, in your browser.">
+<meta property="og:title" content="Carolina Surf: walk the house">
+<meta property="og:description" content="Every room, the pool, the decks and the beach, in 3D in your browser.">
+<meta property="og:image" content="assets/poster.jpg">
+<meta name="theme-color" content="#0d6f7c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carolina Surf">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon180.png">
+<link rel="icon" href="assets/icon192.png">
+<link rel="preload" as="image" href="assets/poster.jpg">
+<link rel="stylesheet" href="../../engine/ui/style.css">
+<script type="importmap">{"imports":{"three":"../../engine/vendor/three/three.module.js","three/addons/":"../../engine/vendor/addons/","three-mesh-bvh":"../../engine/vendor/three-mesh-bvh.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the house"></canvas>
+<section id="intro">
+  <img class="shot" src="assets/poster.jpg" alt="">
+  <img class="shot inside" src="assets/poster_in.jpg" alt="" onload="this.classList.add('on')">
+  <div>
+    <h1>Carolina Surf</h1>
+    <p>1303 S Virginia Dare Trail, Kill Devil Hills</p>
+    <div id="prog"><i></i></div>
+    <p id="msg" role="status"></p>
+  </div>
+</section>
+<script type="module">
+import { open } from '../../engine/ui/page.js';
+import model from './model.js';
+open(model);
+</script>
+</body>
+</html>
