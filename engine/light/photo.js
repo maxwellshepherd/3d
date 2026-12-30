@@ -5,7 +5,8 @@
  */
 import * as THREE from 'three';
 import { V3, clamp, merge } from '../core/util.js';
-import { SURFACES, traitsOf, surfaceShader } from './photo_surface.js';
+import { SURFACES, PROPERTIES, traitsOf, surfaceShader } from './photo_surface.js';
+import { unknown } from '../core/settings.js';
 
 /** settings of `light` in a model.js */
 export const PHOTO_LIGHT = {
@@ -21,7 +22,11 @@ export const PHOTO_LIGHT = {
   /** power: how strongly the panes of a room show in floors; legs: metres of air under the furniture of a room */ windows: { power: {}, legs: {} },
   /** names of lamps that polished surfaces mirror */ lamps: /_can_/,
   /** names of recessed lights that throw a soft ring on the ceiling */ spots: /_can_/,
-  /** rooms without rings, their strength per room, and sloping ceilings { room: { ridge: z, top: height, slope, below } } */ halos: { not: null, power: {}, sloped: {} },
+  /** rooms without rings, their strength per room, and sloping ceilings { room: { ridge: z, top: height, slope, below } } */ halos: {
+    not: null,
+    power: {},
+    sloped: {},
+  },
 };
 const NO_CONTRAST = { value: new THREE.Vector4() },
   ONE = { value: 1 };
@@ -33,6 +38,8 @@ export const PhotoLight = Base =>
         const o = this.model.light || {},
           L = merge(PHOTO_LIGHT, o);
         L.halos = { ...PHOTO_LIGHT.halos, ...o.halos };
+        unknown('light', o, Object.keys(PHOTO_LIGHT));
+        for (const [what, v] of L.surfaces) unknown(`light.surfaces: the rule for ${what.name || what}`, v, PROPERTIES);
         L.rules = [...SURFACES, ...L.surfaces];
         return L;
       })());
@@ -127,7 +134,8 @@ export const PhotoLight = Base =>
         ext = room === 'EXT' || room === 'SITE',
         lit = atlas >= 0,
         T = this.tex,
-        t = traitsOf(this.photo.rules, { name, room, inside: !ext, kind: box?.kind, normalMap: d.normalMap });
+        place = { name, room, inside: !ext, kind: box?.kind, normalMap: d.normalMap },
+        t = traitsOf(this.photo.rules, place);
       t.pale ||= !d.map && Math.min(...d.color) > 0.42;
       t.worn = !!t.worn && !ext && !d.roughnessMap && !d.alpha && d.roughness < 0.56;
       const P = {
@@ -166,7 +174,16 @@ export const PhotoLight = Base =>
           tImp: { value: T.imperfection_r },
         };
       if (lit) m.lightMap = maps.D;
-      m.userData = { room, atlas, base: d.emissiveStrength || 0, steady: t.steady, tex: [d.map, d.normalMap, d.roughnessMap].filter(Boolean), own };
+      m.userData = {
+        room,
+        atlas,
+        place,
+        traits: t,
+        base: d.emissiveStrength || 0,
+        steady: t.steady,
+        tex: [d.map, d.normalMap, d.roughnessMap].filter(Boolean),
+        own,
+      };
       if (t.worn) m.userData.tex.push('imperfection_r');
       if (box) {
         const xs = box.polygon.map(q => q[0]),
@@ -450,9 +467,7 @@ export const PhotoLight = Base =>
         );
       }
       this.u.uOutK.value +=
-        ((inside ? (p.view ?? 1) * (this.model.looks[this.lookName].view ?? 1) : 1 + (p.street ?? 0) * this._shadeSide()) -
-          this.u.uOutK.value) *
-        k;
+        ((inside ? (p.view ?? 1) * (this.model.looks[this.lookName].view ?? 1) : 1 + (p.street ?? 0) * this._shadeSide()) - this.u.uOutK.value) * k;
       this.u.uSat.value += ((inside ? 1.05 : 1.08) - this.u.uSat.value) * k;
       this._applyGains(room, k);
       this._snapExp = false;

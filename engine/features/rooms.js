@@ -1,11 +1,22 @@
 import * as THREE from 'three';
 import { V3, clamp } from '../core/util.js';
 
+/** settings of every world with rooms */
+export const INDOORS = {
+  /** see features/cutaway.js */ cut: { above: 2.1, steps: {} },
+  /** where the picture of the garden for the outside of the building is taken */ probeOutside: [0, 3, 20],
+  /** things that switch the lamps of their room when clicked: names */ switches: /switch|sconce|lamp|_can_|fan/,
+};
 /** Rooms: which one the visitor is in, and which ones can be seen from there. Only those are drawn.
  * Groups: one per room id, "D|a|b" for a door or window between two rooms, EXT = the outside of the building, SITE = everything around it, EL = the elevator cab.
  * this.rooms, this.links and this.doors come from the scene file (docs/format.md). Hooks: _alsoOpen(set, start) adds rooms seen through openings that are not in the plan (double-height halls), _cabRoom(place) */
 export const Rooms = Base =>
   class extends Base {
+    /** floors of rooms: `underfoot` of the room, tiles in baths, otherwise hard */
+    surface(x, y, z) {
+      const R = this.rooms[this.room];
+      return (R && (this.model.underfoot?.(x, y, z) || R.underfoot || (R.kind === 'bath' ? 'tile' : 'hard'))) || super.surface(x, y, z);
+    }
     /** rooms, openings, doors and storeys from the scene file */
     _plan(M) {
       this.rooms = M.rooms || {};

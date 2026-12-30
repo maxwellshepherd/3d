@@ -1,103 +1,15 @@
-// Starter: a garden studio made with kit/ (source/scene.py). Copy this folder to begin a model of your own.
+// Starter: a garden studio made with kit/ (source/scene.py). Copy this folder to begin a model of your own. All settings: docs/model-settings.md
 import { RoomsWorld } from '../../engine/worlds/rooms.js';
+import { TIMES, LOOKS, QUALITY } from '../../engine/light/presets.js';
+import { merge } from '../../engine/core/util.js';
 import { keyTrack } from '../../engine/ui/tour.js';
-
-/** light by time of day: docs/model-settings.md. The sun of `day` is the one the light was baked with */
-const TIMES = {
-  sunrise: {
-    label: 'Sunrise',
-    sky: [0, 1, 0],
-    rise: 1,
-    sun: [72, 9],
-    sunCol: [1, 0.66, 0.34],
-    sunI: 4.0,
-    skyL: [0.88, 0.85, 0.96],
-    bounceL: [0.42, 0.27, 0.15],
-    lamp: 0.55,
-    lampGain: 1.6,
-    glow: 0.5,
-    exp: 1.12,
-    haze: [0.6, 0.53, 0.52],
-    fog: 9e-4,
-    amb: [0.24, 0.24, 0.28],
-    water: [0.42, 0.47, 0.54],
-    veg: [0.36, 0.36, 0.38],
-    vegK: [0.9, 0.6, -1.2, 0.8],
-  },
-  day: {
-    label: 'Day',
-    sky: [1, 0, 0],
-    rise: 0,
-    sun: [152, 47],
-    sunCol: [1, 0.94, 0.84],
-    sunI: 4.2,
-    skyL: [1.69, 1.67, 1.64],
-    bounceL: [1.8, 1.72, 1.58],
-    lamp: 0,
-    glow: 0.12,
-    exp: 1.1,
-    haze: [0.4, 0.5, 0.66],
-    fog: 6e-4,
-    amb: [0.36, 0.42, 0.52],
-    water: [1, 1, 1],
-    veg: [0.36, 0.37, 0.318],
-    vegK: [0.66, 0.3, -1.2, 1],
-  },
-  sunset: {
-    label: 'Sunset',
-    sky: [0, 1, 0],
-    rise: 0.55,
-    sun: [252, 7],
-    sunCol: [1, 0.54, 0.27],
-    sunI: 1.8,
-    skyL: [1.16, 1.02, 1.14],
-    bounceL: [0.46, 0.28, 0.17],
-    lamp: 0.75,
-    lampGain: 1.8,
-    glow: 0.7,
-    exp: 2.0,
-    haze: [0.58, 0.48, 0.47],
-    fog: 9e-4,
-    amb: [0.24, 0.21, 0.27],
-    water: [0.46, 0.46, 0.52],
-    veg: [0.34, 0.33, 0.36],
-    vegK: [1.1, 0.6, -1.2, 0.8],
-    room: { level: 1.2 },
-  },
-  night: {
-    label: 'Night',
-    sky: [0, 0, 1],
-    rise: 0,
-    sun: [170, 40],
-    sunCol: [0.8, 0.86, 1],
-    sunI: 0.05,
-    skyL: [0.06, 0.052, 0.046],
-    bounceL: [0.03, 0.03, 0.034],
-    lamp: 1,
-    lampGain: 5,
-    glow: 1,
-    exp: 2.3,
-    haze: [0.032, 0.035, 0.041],
-    fog: 1.2e-3,
-    amb: [0.021, 0.022, 0.026],
-    water: [0.05, 0.06, 0.085],
-    veg: [0.24, 0.23, 0.21],
-    vegK: [1, 0, -1.2, 1],
-    room: { level: 0.85 },
-  },
-};
-const QUALITY = {
-  low: { shadow: 2048, farShadow: 1024, ratio: 1.5, msaa: 4, bloom: false, probe: 256, mirror: 256, aniso: 4, full: false, lod: 0.55 },
-  medium: { shadow: 4096, farShadow: 2048, ratio: 1.25, msaa: 4, bloom: true, ao: 0.5, probe: 256, mirror: 512, aniso: 8, full: true, lod: 0.8 },
-  high: { shadow: 8192, farShadow: 2048, ratio: 2, min: 1, msaa: 4, bloom: true, ao: 0.5, probe: 512, mirror: 1024, aniso: 16, full: true, lod: 1 },
-};
 
 export default {
   id: 'starter',
   World: RoomsWorld,
   assets: new URL('./assets/', import.meta.url).href,
-  times: TIMES,
-  looks: { natural: { film: 0.85, contrast: 1, exp: 1, sat: 1.04 }, classic: { film: 0, contrast: 1, exp: 1.12, sat: 1.05 } },
+  times: merge(TIMES, { day: { sun: [152, 47] } }), // the sun the light was baked with
+  looks: LOOKS,
   quality: QUALITY,
   settings: {
     orbit: { yaw: 28, pitch: -30, dist: 26, target: [-0.8, 0.4, 3], min: 5, max: 90, top: -0.06 },

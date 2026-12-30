@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { LayeredWorld, LAYERED } from './layered.js';
-import { mix, merge, D2R, V3 } from '../core/util.js';
-import { Rooms } from '../features/rooms.js';
+import { LayeredWorld } from './layered.js';
+import { mix } from '../core/util.js';
+import { Rooms, INDOORS } from '../features/rooms.js';
 import { Doors } from '../features/doors.js';
 import { Mirrors } from '../features/mirrors.js';
 import { Screens } from '../features/screens.js';
@@ -9,12 +9,11 @@ import { FloorMirror } from '../features/floor_mirror.js';
 import { RoomProbes } from '../features/room_probes.js';
 import { Cutaway } from '../features/cutaway.js';
 import { Picking } from '../features/picking.js';
-import { RoomLight } from '../light/rooms.js';
+import { RoomLight, ROOM_LIGHT } from '../light/rooms.js';
 
-export const ROOMS = {
-  /** see engine/light/rooms.js */ room: {},
-  /** see engine/features/cutaway.js */ cut: { above: 2.1, steps: {} },
-  probeOutside: [0, 3, 20],
+const ROOMS = {
+  room: ROOM_LIGHT,
+  ...INDOORS,
   cardsBehind: 0.06,
 };
 /**
@@ -22,8 +21,9 @@ export const ROOMS = {
  * balance of brightness. The rooms come from scene.json (docs/format.md).
  */
 export class RoomsWorld extends mix(LayeredWorld, Rooms, Doors, Mirrors, Screens, FloorMirror, RoomProbes, Cutaway, Picking, RoomLight) {
+  static settings = ROOMS;
   constructor({ autoDoors = true, ...o } = {}, model = {}) {
-    super(o, { ...model, settings: merge(ROOMS, model.settings) });
+    super(o, model);
     this.autoDoors = autoDoors;
     this.room = null;
     this.rooms = null;
@@ -104,10 +104,6 @@ export class RoomsWorld extends mix(LayeredWorld, Rooms, Doors, Mirrors, Screens
   }
   _cutAt(m) {
     return !m.userData.inst;
-  }
-  surface(x, y, z) {
-    const R = this.rooms[this.room];
-    return R ? this.model.underfoot?.(x, y, z) || R.underfoot || (R.kind === 'bath' ? 'tile' : 'hard') : super.surface(x, y, z);
   }
   /** a roof overhead means nothing inside: there the rooms' own balance does the work of the eye */
   _cover() {

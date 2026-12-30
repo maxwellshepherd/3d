@@ -1,4 +1,6 @@
-// which parts of the house can be seen from each half-metre cell a visitor can be in (made by tools/pvs_*.py). Outside those cells everything is drawn
+// Which parts of a house can be seen from each half-metre cell a visitor can be in: seen.bin. Outside those cells everything is drawn.
+// Carolina Surf brings such a table; it was counted from pictures taken in every cell by a tool that is not part of the kit. A table that does not fit the
+// meshes any more is reported and ignored (mark), and a house without one is drawn room by room, which is enough for all but very large houses.
 const solid = h => {
   const L = new Map(),
     n = new Map(),
@@ -21,8 +23,6 @@ const mark = o => {
   for (let i = 0; i < p.length; i += 17) h = (Math.imul(h, 31) + Math.round(p[i] * 1000)) | 0;
   return h;
 };
-/** for the tool that makes the table: { key: number } */
-export const signature = h => Object.fromEntries([...solid(h)].map(([k, o]) => [k, mark(o)]));
 export class SeenTable {
   constructor(house, raw) {
     const n = new Uint32Array(raw, 0, 1)[0],
@@ -75,7 +75,7 @@ export class SeenTable {
   }
 }
 
-/** draws only what the table says can be seen from here (tools: kit/seen.py) */
+/** draws only what the table says can be seen from here  */
 export const SeenPass = Base =>
   class extends Base {
     _scenePass() {

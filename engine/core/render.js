@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { TONEMAP } from '../shaders/tonemap.js';
+import { swap } from './shader.js';
 
 const plainToneMapping = THREE.ShaderChunk.tonemapping_pars_fragment;
 /** the tone curve of this page. shadows: how much the film look deepens dark parts (1.17 light, 1.32 full) */
 export function setToneMapping({ shadows = 1.17 } = {}) {
-  THREE.ShaderChunk.tonemapping_pars_fragment = plainToneMapping.replace(/vec3 CustomToneMapping\([^}]*}/, TONEMAP(shadows));
+  THREE.ShaderChunk.tonemapping_pars_fragment = swap(plainToneMapping, /vec3 CustomToneMapping\([^}]*}/, TONEMAP(shadows));
 }
 
 /** Processor time: three.js sends uniform arrays again for every material; send them only when they changed. And draw objects of one shader together. */

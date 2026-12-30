@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { V3, clamp, uni, merge } from '../core/util.js';
+import { V3, clamp, uni } from '../core/util.js';
 import { FLOOR_MIRROR, DIRECTION } from '../shaders/room.js';
 
 const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
@@ -136,7 +136,7 @@ export const RoomLight = Base =>
     /** how bright every room has to be shown, given the time of day and its lamps */
     _solveRooms() {
       const p = this.preset,
-        K = (this._K = merge(ROOM_LIGHT, { ...this.set.room, ...p.room })),
+        K = (this._K = { ...this.set.room, ...p.room }),
         M = this.M.roomLight || {},
         lamp = K.lamp ?? p.lampGain ?? 3,
         on = r => (this.lampLevels[r]?.value ?? this.lamps ?? p.room?.on ?? Math.max(p.lamp || 0, 0)) * lamp,

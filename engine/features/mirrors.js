@@ -86,8 +86,7 @@ export const Mirrors = Base =>
               .intersectsSphere(ball.copy(R.geometry.boundingSphere).applyMatrix4(R.matrixWorld))
           )
             return;
-          if (b?.tv && b === last && ++age < (this._abForce ? 1 : 3) && c.position.distanceToSquared(lp) < 0.04 && c.quaternion.angleTo(lq) < 0.12)
-            return;
+          if (b?.tv && b === last && ++age < 3 && c.position.distanceToSquared(lp) < 0.04 && c.quaternion.angleTo(lq) < 0.12) return;
           age = 0;
           last = b;
           lp.copy(c.position);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { V3, mix, merge, uni } from './util.js';
+import { V3, mix, uni, nap } from './util.js';
+import { settingsOf } from './settings.js';
 import { Files } from './files.js';
 import { Movement } from './move.js';
 import { Picture } from './picture.js';
@@ -20,8 +21,16 @@ export const DEFAULTS = {
   far: 6000,
   softFlight: false,
 };
-/** A place one can walk through: renderer, camera, visitor, frame loop. LayeredWorld and RoomsWorld build on it. */
+/** A place one can walk through: renderer, camera, visitor, frame loop. LayeredWorld (with RoomsWorld) and HouseWorld build on it. */
 class Base extends THREE.EventDispatcher {
+  static settings = DEFAULTS;
+  /** names a model.js may use; worlds add their own. Anything else is reported in the console */
+  static keys = {
+    model: ['id', 'World', 'assets', 'time', 'times', 'looks', 'quality', 'settings', 'page', 'tour', 'soundscape', 'underfoot'],
+    times: ['label', 'sky', 'rise', 'sun', 'sunI', 'exp', 'haze', 'fog', 'amb', 'veg', 'cover', 'room'],
+    looks: ['film'],
+    quality: ['shadow', 'ratio', 'min', 'msaa', 'bloom', 'ao', 'probe', 'mirror', 'planar', 'aniso'],
+  };
   /** make a world and load it. model: the settings from models/<id>/model.js */
   static async create(options, model) {
     const w = new this(options, model);
@@ -44,7 +53,7 @@ class Base extends THREE.EventDispatcher {
   ) {
     super();
     this.model = model;
-    this.set = merge(DEFAULTS, model.settings);
+    this.set = settingsOf(new.target, model);
     this.assets = assets;
     this.levels = model.quality;
     this.quality = this.levels[quality] ? quality : 'high';
@@ -135,6 +144,32 @@ class Base extends THREE.EventDispatcher {
         if (n > 20) this.updates.delete(f);
       }
   }
+  /** what lies underfoot, for the sound of steps: a name from STEPS in ui/soundscape.js. A model can say so itself: underfoot(x, y, z) */
+  surface(x, y, z) {
+    return this.model.underfoot?.(x, y, z) || 'grass';
+  }
+  /** wait until the graphics card has built every program; report(share) */
+  async _programsReady(report) {
+    const P = this.renderer.info.programs,
+      n = P.length;
+    this.renderer.getContext().flush();
+    for (let left = n; left > 0;) {
+      left = P.filter(p => !p.isReady()).length;
+      report(1 - left / n);
+      if (left) await nap(30);
+    }
+    return P;
+  }
+  /** a tiny picture of everything from above: drawing into it sends shapes and textures to the graphics card. half: metres round x, z */
+  _tinyView(half, x = 0, z = 0) {
+    const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 2000),
+      target = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: this.q.msaa });
+    target.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
+    camera.position.set(x, 500, z);
+    camera.lookAt(x, 0, z);
+    camera.updateMatrixWorld();
+    return { camera, target };
+  }
   start() {
     this.renderer.setAnimationLoop(() => this.frame());
   }
@@ -151,6 +186,36 @@ class Base extends THREE.EventDispatcher {
     this.u.uTime.value += dt;
     this.renderer.info.reset();
     this._tick(dt, fixed);
+  }
+  /** give everything back: stops drawing and frees the graphics memory */
+  dispose() {
+    this.disposed = true;
+    this.stop();
+    this.updates.clear();
+    const textures = new Set(),
+      materials = new Set(this.materialTable().values()),
+      see = o => Object.values(o || {}).forEach(v => (v?.isTexture ? textures.add(v) : v?.value?.isTexture && textures.add(v.value)));
+    this.scene.traverse(o => {
+      o.geometry?.dispose();
+      o.shadow?.dispose?.();
+      for (const m of [o.material].flat()) if (m) materials.add(m);
+    });
+    for (const m of materials) {
+      see(m);
+      see(m.userData.own);
+      m.dispose();
+    }
+    see(this.tex);
+    see(this.u);
+    textures.forEach(t => t.dispose());
+    this._cubes?.forEach(c => c.renderTarget.dispose());
+    this._roomPics?.forEach(t => t.dispose());
+    this._srt?.dispose();
+    this._mir?.rt?.dispose();
+    this._fade?.tex.dispose();
+    this.composer?.dispose();
+    this.ktx?.dispose();
+    this.renderer.dispose();
   }
 }
 export const World = mix(Base, Files, Movement, Picture);

@@ -4,18 +4,19 @@ From measurements and photos to a page one can walk through. Indoors, outdoors o
 
 You need Linux or WSL, Python 3.10 or newer, Node (tests only) and, for the final light, an NVIDIA card. `kit/README.md` lists the packages, where Blender and the texture tool go, and every shape, texture and plant.
 
-## 1. Copy the starter
+## 1. Copy an example
 
 ```
-cp -r models/starter models/cabin
+cp -r models/starter models/cabin        a flat, a house with a garden, before and after
+cp -r models/hut models/cabin            a house that has to look like its photos (HouseWorld), one room to begin with
 ```
 
-Change `id` in `models/cabin/model.js`, the title in `index.html`, the names in `manifest.webmanifest`, and add an entry to `models.json` (`"listed": false` keeps a model off the home page). Which world the model gets:
+Change `id` in `models/cabin/model.js`, the title in `index.html`, `new_scene('…')` in `source/scene.py`, the names in `manifest.webmanifest` if there is one, and add an entry to `models.json` (`"listed": false` keeps a model off the home page). Which world the model gets:
 
 | The model is | `World` in model.js | In scene.py |
 |---|---|---|
 | a flat, a house one can enter, a garden with a house in it | `RoomsWorld` | rooms, doors, windows |
-| a house that has to look like its photos | `HouseWorld`, see [house-world.md](house-world.md) | rooms, doors, windows; `kit pack --world house` |
+| a house that has to look like its photos | `HouseWorld`, see [house-world.md](house-world.md) | rooms, doors, windows; `new_scene(world='house')` |
 | only outdoors | `LayeredWorld` | no rooms; windows get dark or painted rooms behind them |
 | a before and an after | either | `states=('before', 'after')`, and `state='before'` or `'after'` on what differs |
 
@@ -74,14 +75,20 @@ Then set the times of day and the brightness of rooms in `model.js` ([model-sett
 
 ## 6. Page
 
-In `model.js`: `views` or views in the scene, `page` (buttons, plan, help), `tour`, `soundscape`. Then the loading picture `assets/poster.jpg` (1600 × 1000; an optional second one, `poster_in.jpg`, fades in) and icons of 180, 192 and 512 pixels.
+In `model.js`: `views` or views in the scene, `page` (buttons, plan, help), `tour`, `soundscape`. Then the loading picture `assets/poster.jpg` (1600 × 1000; an optional second one, `poster_in.jpg`, fades in) and icons of 180, 192 and 512 pixels:
+
+```
+cd test && flock /tmp/gpu1 env GPU_LOCK_HELD=1 node poster.mjs cabin '{"place":"garden","mode":"fly","time":"sunset"}'
+```
 
 ## 7. Before it goes online
 
 - [ ] `python3 -m kit check models/<id> --strict` is clean
+- [ ] no message in the browser's console: the engine names settings it does not know
 - [ ] walked through every room and round every corner, in walking mode, with doors
 - [ ] all times of day, both states, all three qualities
 - [ ] on a phone, or in the browser's phone view: thumbs, menu, tour
 - [ ] speed measured ([performance.md](performance.md))
+- [ ] `node --test "test/unit/*.mjs"`, which covers the new model by itself
 - [ ] other models unchanged, if the engine was touched ([testing.md](testing.md))
 - [ ] `python3 tools/check.py`: size, private data ([publishing.md](publishing.md))

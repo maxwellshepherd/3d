@@ -2,7 +2,7 @@ const $ = q => document.querySelector(q),
   $$ = q => [...document.querySelectorAll(q)];
 /** Room list, name of the room, floor plan, elevator and slice buttons: for models with rooms. floors: P.floors, plan: P.plan {x0, z0, scale, width, height, top} */
 export function attachRooms(house, P, { controls, canvas, panel, menu, say, hush, sync }) {
-  const floors = P.floors || ['Ground floor', 'First floor', 'Second floor', 'Third floor'],
+  const floors = P.floors,
     orbitName = (P.modes.find(m => m[0] === 'orbit') || [])[1] + ' view',
     list = $('#list'),
     places = Object.entries(house.places || {}).map(([k, s]) => [k, s.label]),
@@ -89,7 +89,12 @@ export function attachRooms(house, P, { controls, canvas, panel, menu, say, hush
     const p = house.player.pos,
       R = house.rooms[house.room],
       top = floors.length - 1;
-    floor = R ? R.floor : house.floorAt ? house.floorAt(p.y) : Math.max(0, Math.min(top, Math.round((p.y - 0.3) / 3.048)));
+    floor = R
+      ? R.floor
+      : Math.max(
+          0,
+          house.floors.findLastIndex(y => p.y > y - 1.2)
+        );
     mc.clearRect(0, 0, map.width, map.height);
     mc.lineWidth = 2;
     mc.strokeStyle = '#17232b';

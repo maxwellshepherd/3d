@@ -19,6 +19,13 @@
       "about": "A small studio house with a garden, made with the kit. Copy it to begin a new model.",
       "poster": "assets/poster.jpg",
       "listed": false
+    },
+    {
+      "id": "hut",
+      "name": "Hut",
+      "about": "One room, the smallest house that is lit to match photos. Copy it to begin such a house.",
+      "poster": "assets/poster.jpg",
+      "listed": false
     }
   ]
 }

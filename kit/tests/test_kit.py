@@ -345,7 +345,7 @@ def test_house_files():
     # plants: the near ones, in the form the limit allows, turned and moved
     n = sum(len(F) for q in G.values() if q[1]['category'] == 'plant' for _, _, F in q[3])
     assert 0 < n <= 40 and any('left out' in q for q in x.notes)
-    assert list(J['exterior']['spawns']) == ['out'] and J['rooms']['a']['seats'][0]['object'] == 'chair' and abs(J['rooms']['a']['seats'][0]['yaw']) == 0 and J['files']['site'] == 'site.glb' and J['atlases'] == len(x.atlas)
+    assert list(J['exterior']['spawns']) == ['out'] and J['rooms']['a']['seats'][0]['object'] == 'chair' and abs(J['rooms']['a']['seats'][0]['yaw']) == 180 and J['files']['site'] == 'site.glb' and J['atlases'] == len(x.atlas)
     assert np.isclose(np.linalg.norm(J['sun']['direction']), 1, atol=1e-4) and J['sun']['direction'][1] > 0
 
 

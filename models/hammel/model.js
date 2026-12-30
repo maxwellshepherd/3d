@@ -36,7 +36,6 @@ const TIMES = {
     bounceL: [0.42, 0.27, 0.15],
     lamp: 0.55,
     lampGain: 1.6,
-    glow: 0.5,
     exp: 1.12,
     haze: [0.6, 0.53, 0.52],
     fog: 1.5e-4,
@@ -55,7 +54,6 @@ const TIMES = {
     skyL: [1.69, 1.67, 1.64],
     bounceL: [1.8, 1.72, 1.58],
     lamp: 0,
-    glow: 0.12,
     exp: 1.1,
     haze: [0.4, 0.5, 0.66],
     fog: 1.05e-4,
@@ -75,7 +73,6 @@ const TIMES = {
     bounceL: [0.46, 0.28, 0.17],
     lamp: 0.75,
     lampGain: 1.8,
-    glow: 0.7,
     exp: 2.0,
     haze: [0.58, 0.48, 0.47],
     fog: 1.6e-4,
@@ -95,7 +92,6 @@ const TIMES = {
     bounceL: [0.03, 0.03, 0.034],
     lamp: 1,
     lampGain: 7,
-    glow: 1,
     exp: 2.3,
     haze: [0.032, 0.035, 0.041],
     fog: 2.0e-4,
@@ -105,7 +101,7 @@ const TIMES = {
     vegK: [1, 0, -1.2, 1],
   },
 };
-const LOOKS = { natural: { film: 0.85, contrast: 1.0, exp: 1, sat: 1.04 }, classic: { film: 0, contrast: 1, exp: 1.12, sat: 1.05 } };
+const LOOKS = { natural: { film: 0.85, exp: 1, sat: 1.04 }, classic: { film: 0, exp: 1.12, sat: 1.05 } };
 const QUALITY = {
   low: { shadow: 2048, farShadow: 1024, ratio: 1.5, msaa: 4, bloom: false, probe: 256, aniso: 4, full: false, lod: 0.55 },
   medium: { shadow: 4096, farShadow: 2048, ratio: 1.25, msaa: 4, bloom: true, ao: 0.5, probe: 256, aniso: 8, full: false, lod: 0.8 },
@@ -118,7 +114,7 @@ const QUALITY = {
     bloom: true,
     ao: 0.5,
     probe: 1024,
-    mirror: 0.46,
+    pane: 0.46,
     aniso: 16,
     full: true,
     lod: 0.7,
@@ -248,7 +244,6 @@ export default {
     looks: { natural: 'Natural (fuller shadows)', classic: 'Classic (brighter)' },
     tip: 'Click to look around, W A S D to fly, Space up, Shift down, B for Before / After',
     app: 'the page',
-    aria: '3D view of the house and garden',
     help: {
       touch: [
         ['Left thumb', 'Touch and drag to fly where you look, or to walk. Push further out to go faster'],

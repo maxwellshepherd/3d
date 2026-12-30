@@ -52,7 +52,7 @@ A shape `{ p, ps, n, u, i, l }`:
 
 | Key | |
 |---|---|
-| `rooms` | `{ id: { label, kind, floor, y, top, area, polygon [[x,z]…], spawn { position, yaw }, visible [ids], windows, seats } }`. `kind`: common, bed, bath, hall, closet, void |
+| `rooms` | `{ id: { label, kind, floor, y, top, area, polygon [[x,z]…], spawn { position, yaw }, visible [ids], windows, seats } }`. `yaw` of a seat is where the visitor looks. `kind`: common, bed, bath, hall, closet, void |
 | `links` | `[[a, b], …]` rooms that are open to each other |
 | `doors` | `{ object, type hinge or slide, rooms, pivot, center, min, max, followers, angle or slide }` |
 | `floors`, `footprints` | height of every storey; its outer outlines, for the dollhouse view |

@@ -7,9 +7,9 @@
 import * as THREE from 'three';
 import { World } from '../core/world.js';
 import { fewerCalls } from '../core/render.js';
-import { V3, D2R, merge, mix, nap } from '../core/util.js';
+import { V3, D2R, mix, nap } from '../core/util.js';
 import { parseGLB, MeshoptDecoder } from '../core/glb.js';
-import { Rooms } from '../features/rooms.js';
+import { Rooms, INDOORS } from '../features/rooms.js';
 import { Doors } from '../features/doors.js';
 import { Mirrors } from '../features/mirrors.js';
 import { Screens } from '../features/screens.js';
@@ -21,12 +21,15 @@ import { SeenPass, SeenTable } from '../features/seen.js';
 import { TwoSuns } from '../features/two_suns.js';
 import { Pool } from '../features/pool.js';
 import { PhotoLight } from '../light/photo.js';
-import { MeshBVH } from 'three-mesh-bvh';
+import { colliderMesh, joinShapes } from '../core/shapes.js';
 
-export const HOUSE = {
-  probeOutside: [0, 5, 20],
-  cut: { above: 2.1, steps: {} },
-  /** at: where the pool sees the building from, wall: x of the wall it mirrors (towards -x), tint: colour of the water */ pool: { at: [0, 0, 0], wall: -1e5, tint: [0.3, 0.62, 0.66] },
+const HOUSE = {
+  ...INDOORS,
+  /** at: where the pool sees the building from, wall: x of the wall it mirrors (towards -x), tint: colour of the water */ pool: {
+    at: [0, 0, 0],
+    wall: -1e5,
+    tint: [0.3, 0.62, 0.66],
+  },
   /** line of flames: height in metres, turned by degrees */ flame: { height: 0.3, turn: 180 },
   /** names of objects of the site that the dollhouse view leaves out */ neighbours: null,
   /** half the size of the site in metres */ extent: 150,
@@ -46,8 +49,15 @@ export class HouseWorld extends mix(
   Pool,
   PhotoLight
 ) {
+  static settings = HOUSE;
+  static keys = {
+    model: ['light', 'scenery', 'open', 'liftRoom', 'oldNames'],
+    times: ['sunAt', 'sunIndoors', 'level', 'contrast', 'sunRoom', 'overcast', 'dOut', 'nOut', 'shade', 'view', 'street', 'pane', 'glow', 'card'],
+    looks: ['mood', 'contrast', 'view', 'room'],
+    quality: ['fullLight', 'fullTex', 'pool'],
+  };
   constructor({ autoDoors = true, look, ...o } = {}, model = {}) {
-    super(o, { ...model, looks: model.looks || { plain: { film: 0, mood: 0 } }, settings: merge(HOUSE, model.settings) });
+    super(o, model);
     fewerCalls(this.renderer);
     this.autoDoors = autoDoors;
     this.lookName = this.photo.look || Object.keys(this.model.looks)[0];
@@ -160,10 +170,13 @@ export class HouseWorld extends mix(
         ),
       ]),
       coll = this._gz('collider.bin');
-    const seen = M.seen === false ? null : this._gz('seen.bin').catch(e => {
-      console.warn('no visibility table, everything is drawn', e.message);
-      return null;
-    });
+    const seen =
+      M.seen === false
+        ? null
+        : this._gz('seen.bin').catch(e => {
+            console.warn('no visibility table, everything is drawn', e.message);
+            return null;
+          });
     const jobs = [],
       start = Promise.all([...glbs, coll]).then(() => {
         for (const n of names) jobs.push(load(n, `tex/s/${n}.ktx2`));
@@ -187,7 +200,7 @@ export class HouseWorld extends mix(
         this.lm[i]['r' + L] = r => ranges[`${i}_${L}`] * (ranges[`${i}_${L}|${r}`] ?? 1);
       }
     const parsed = await Promise.all(glbs);
-    this._collider(new Float32Array(await coll));
+    this.collider = colliderMesh(new Float32Array(await coll));
     tick('Collision');
     this._matCache = new Map();
     for (const [, p] of parsed) {
@@ -222,7 +235,6 @@ export class HouseWorld extends mix(
   async _warm() {
     const r = this.renderer,
       rt = this.composer.renderTarget1,
-      gl = r.getContext(),
       vis = this._saveVis();
     const grey = new THREE.Scene();
     grey.background = new THREE.Color(0.35, 0.36, 0.38);
@@ -271,14 +283,9 @@ export class HouseWorld extends mix(
       r.compile(S, this.camera);
     }
     r.setRenderTarget(null);
-    const P = r.info.programs,
-      n = P.length;
-    gl.flush();
-    for (let left = n; left > 0;) {
-      left = P.filter(p => !p.isReady()).length;
-      if (!this._late || this._late.length >= this._lateAll) this.onProgress(0.93 + 0.05 * (1 - left / n), 'Preparing materials');
-      if (left) await nap(30);
-    }
+    const P = await this._programsReady(k => {
+      if (this._late.length >= this._lateAll) this.onProgress(0.93 + 0.05 * k, 'Preparing materials');
+    });
     for (let i = 0, t = performance.now(); i < P.length; i++) {
       P[i].getUniforms();
       P[i].getAttributes();
@@ -296,13 +303,7 @@ export class HouseWorld extends mix(
     }
     // one tiny frame per group with everything in view: meshes, light maps and textures reach the graphics card now
     const [cx, , cz] = this.photo.shadow.center,
-      R = this.set.extent,
-      cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.1, 2000),
-      small = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: this.q.msaa });
-    if (this.q.ao) small.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
-    cam.position.set(cx, 500, cz);
-    cam.lookAt(cx, 0, cz);
-    cam.updateMatrixWorld();
+      { camera: cam, target: small } = this._tinyView(this.set.extent, cx, cz);
     const K = Object.keys(this.groups);
     this._shadowDirty = 1;
     for (let i = 0; i < K.length; i += 12) {
@@ -328,7 +329,9 @@ export class HouseWorld extends mix(
   _ingest({ g, acc }) {
     const buckets = new Map();
     const matName = i => g.materials[i].name;
-    const pair = (this._pairs ||= new Map((this.manifest.doors || []).map(d => [d.object.match(/^door\d+/)?.[0] ?? d.object, 'D|' + d.rooms.join('|')])));
+    const pair = (this._pairs ||= new Map(
+      (this.manifest.doors || []).map(d => [d.object.match(/^door\d+/)?.[0] ?? d.object, 'D|' + d.rooms.join('|')])
+    ));
     const visit = (ni, room) => {
       const n = g.nodes[ni];
       if (n.extras?.room && n.children) room = n.extras.room;
@@ -558,13 +561,6 @@ export class HouseWorld extends mix(
     await Promise.all(Array.from({ length: parallel }, worker));
     this.dispatchEvent({ type: 'streamed' });
   }
-  _collider(a) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-    g.boundsTree = new MeshBVH(g);
-    this.collider = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ wireframe: true, color: 0x33ff88 }));
-    this.collider.name = 'collider';
-  }
   /** everything that never moves casts its shadow from two merged meshes (layer 31, seen by the shadow pass only): two draw calls instead of some 1800 */
   _mergeCasters() {
     const sets = [[], []];
@@ -585,29 +581,11 @@ export class HouseWorld extends mix(
     this._casters = new Map();
     for (const [d, L] of sets.entries()) {
       if (!L.length) continue;
-      let nv = 0,
-        ni = 0;
-      for (const m of L) {
-        nv += m.geometry.attributes.position.count;
-        ni += m.geometry.index.count;
-      }
-      const pos = new Float32Array(nv * 3),
-        idx = new Uint32Array(ni);
-      let v = 0,
-        i = 0;
-      const g = new THREE.BufferGeometry();
-      for (const m of L) {
-        const I = m.geometry.index.array;
-        pos.set(m.geometry.attributes.position.array, v * 3);
-        for (let k = 0; k < I.length; k++) idx[i + k] = I[k] + v;
-        this._casters.set(m, { g, at: i });
-        v += m.geometry.attributes.position.count;
-        i += I.length;
+      const { geometry: g, starts } = joinShapes(L.map(m => m.geometry));
+      L.forEach((m, i) => {
+        this._casters.set(m, { g, at: starts[i] });
         m.castShadow = false;
-      }
-      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      g.setIndex(new THREE.BufferAttribute(idx, 1));
-      g.computeBoundingSphere();
+      });
       g.computeBoundingBox();
       const M = new THREE.Mesh(
         g,

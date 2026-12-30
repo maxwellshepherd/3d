@@ -125,16 +125,6 @@ def shade(c, l):
     return rgb(c) * l[..., None] if isinstance(c, str) else c * l[..., None]
 
 
-def bilinear(a, y, x):
-    h, w = a.shape[:2]
-    i, j = np.floor(y).astype(int), np.floor(x).astype(int)
-    u, v = (y - i), (x - j)
-    if a.ndim == 3:
-        u, v = u[..., None], v[..., None]
-    p = lambda di, dj: a[(i + di) % h, (j + dj) % w]
-    return (p(0, 0) * (1 - v) + p(0, 1) * v) * (1 - u) + (p(1, 0) * (1 - v) + p(1, 1) * v) * u
-
-
 def grain(shape, size, seed, rings=9., knots=0):
     """wood seen along the board: 0..1 darkness of late wood, fine pores. The fibre runs along x"""
     h, w = shape

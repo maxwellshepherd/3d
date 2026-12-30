@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { World } from '../core/world.js';
 import { fewerCalls, sortByShader } from '../core/render.js';
-import { V3, D2R, mix, merge, nap, uni } from '../core/util.js';
+import { V3, D2R, mix, nap, uni } from '../core/util.js';
 import { Scene } from '../features/scene.js';
 import { States } from '../features/states.js';
 import { Plants } from '../features/plants.js';
@@ -14,8 +14,9 @@ import { LayeredLight } from '../light/layers.js';
 
 const { smoothstep } = THREE.MathUtils;
 /** settings of this kind of world, on top of those in core/world.js */
-export const LAYERED = {
+const LAYERED = {
   far: 16000,
+  /** thin high clouds, 0..1.6 */ cloud: 1,
   /** metres [x0,x1,y0,y1,z0,z1]. near: fine shadows round the house, far: coarse ones for everything. spots: { name: { box, when(place, active) } } other places that get the fine map while one stands there */
   shadow: { near: [-20, 20, -2, 10, -20, 20], far: [-80, 80, -10, 15, -80, 80], spots: {} },
   /** where the pictures for reflections are taken: near = by the main windows (one per state), far = from the garden, side = an optional third */
@@ -24,8 +25,8 @@ export const LAYERED = {
   mirror: { material: 'glass', radius: 17 },
   /** merge: far things of one kind in one draw call; sod: grass that is left out beyond 32 m */
   plants: { merge: null, sod: null },
-  /** kind 'water' in the scene, or materials by name. shore: x of a straight shore line when the scene has none. still: a pond, see features/water.js */
-  water: { material: null, shore: -1000, still: null },
+  /** kind 'water' in the scene, or materials by name. shore: x of a straight shore line when the scene has none; null = no sea. still: a pond, see features/water.js */
+  water: { material: null, shore: null, still: null },
   /** half the width of the area that is drawn once behind the loading bar, metres */
   extent: 150,
 };
@@ -34,8 +35,15 @@ export const LAYERED = {
  * and a place can exist in two states (before / after). Files: docs/format.md. Settings: docs/model-settings.md.
  */
 export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflections, Panes, Water, Movers, LayeredLight) {
+  static settings = LAYERED;
+  static keys = {
+    model: ['views', 'surface', 'shade', 'glass', 'water', 'lightFix'],
+    times: ['sunCol', 'skyL', 'bounceL', 'lamp', 'lampGain', 'water', 'vegK'],
+    looks: ['exp', 'sat'],
+    quality: ['farShadow', 'roomProbe', 'pane', 'full', 'lod'],
+  };
   constructor({ state = 'before', look, sources = false, ...o } = {}, model = {}) {
-    super(o, { ...model, settings: merge(LAYERED, model.settings) });
+    super(o, model);
     this.sources = sources;
     fewerCalls(this.renderer);
     sortByShader(this.renderer);
@@ -154,7 +162,7 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
       await nap(0);
     }
     this.bin = null;
-    this.setCloud(this.set.cloud ?? 1);
+    this.setCloud(this.set.cloud);
     this._lights();
     this._water();
     this._dynamics();
@@ -231,12 +239,10 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
     this.dispatchEvent({ type: 'modechange', mode: m });
     return true;
   }
-  /** what lies underfoot, for the sound of steps: 'deck' | 'stone' | 'gravel' | 'carpet' | 'grass' */
+  /** from the grid of floors in the scene file */
   surface(x, y, z) {
-    const own = this.model.underfoot?.(x, y, z);
-    if (own) return own;
     const s = this.M.surf;
-    if (!s) return 'grass';
+    if (!s || this.model.underfoot?.(x, y, z)) return super.surface(x, y, z);
     const i = Math.floor((x - s.x0) / s.c),
       j = Math.floor((z - s.z0) / s.c);
     return i < 0 || j < 0 || i >= s.nx || j >= s.nz ? 'grass' : ['grass', 'stone', 'gravel', 'deck', 'carpet'][+s.d[j * s.nx + i]];
@@ -354,9 +360,7 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
   }
   async _warm(jobs, late) {
     const r = this.renderer,
-      gl = r.getContext(),
-      rt = this.composer.renderTarget1,
-      X = this.set.extent;
+      rt = this.composer.renderTarget1;
     this.scene.updateMatrixWorld(true);
     this.camera.layers.enableAll();
     r.setRenderTarget(rt);
@@ -365,14 +369,7 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
     });
     r.compile(this.scene, this.camera);
     r.setRenderTarget(null);
-    const P = r.info.programs,
-      n = P.length;
-    gl.flush();
-    for (let left = n; left > 0;) {
-      left = P.filter(p => !p.isReady()).length;
-      this.onProgress(0.9 + 0.05 * (1 - left / n), 'Preparing materials');
-      if (left) await nap(30);
-    }
+    await this._programsReady(k => this.onProgress(0.9 + 0.05 * k, 'Preparing materials'));
     await Promise.all(jobs);
     this._packs = {};
     for (const [k, name, t] of late) this._swap(k, name, t);
@@ -381,12 +378,7 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
     this._shadowDirty = 0;
     await nap(0);
     // both states and every plant once in a tiny picture: everything reaches the graphics card now
-    const cam = new THREE.OrthographicCamera(-X, X, X, -X, 0.1, 2000),
-      small = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: this.q.msaa });
-    small.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
-    cam.position.set(0, 500, 0);
-    cam.lookAt(0, 0, 0);
-    cam.updateMatrixWorld();
+    const { camera: cam, target: small } = this._tinyView(this.set.extent);
     cam.layers.mask = 63;
     for (const l of [0, 1]) {
       for (const c of this.cells) {
@@ -465,36 +457,4 @@ export class LayeredWorld extends mix(World, Scene, States, Plants, Sun, Reflect
     this._streamed = true;
     this.dispatchEvent({ type: 'streamed' });
   }
-  /** give everything back: stops drawing and frees the graphics memory */
-  dispose() {
-    this.disposed = true;
-    this.stop();
-    this.updates.clear();
-    const T = new Set(),
-      mats = new Set(this.mats.values());
-    this.scene.traverse(o => {
-      o.geometry?.dispose();
-      o.shadow?.dispose?.();
-      for (const m of [o.material].flat()) if (m) mats.add(m);
-    });
-    for (const m of mats) {
-      for (const v of Object.values(m)) if (v?.isTexture) T.add(v);
-      m.dispose();
-    }
-    for (const v of [
-      ...Object.values(this.tex || {}),
-      ...Object.values(this.lmU || {}).map(q => q.value),
-      ...Object.values(this.u).map(q => q.value),
-    ])
-      if (v?.isTexture) T.add(v);
-    T.forEach(t => t.dispose());
-    this._cubes?.forEach(c => c.renderTarget.dispose());
-    this._mir?.rt?.dispose();
-    this._srt?.dispose();
-    this._fade?.tex.dispose();
-    this.composer?.dispose?.();
-    this.ktx?.dispose();
-    this.renderer.dispose();
-  }
 }
-export { THREE };

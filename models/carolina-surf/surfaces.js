@@ -20,7 +20,8 @@ if(inverseTransformDirection(normalize(vNormal),viewMatrix).y>.7){ vec3 I=normal
 // the bare bulbs of the card room chandelier, mirrored softly in the black boards
 const BULBS = `{ vec3 wn=inverseTransformDirection(normal,viewMatrix), R=reflect(normalize(vWP-cameraPosition),wn), L=vec3(12.40,8.22,-7.29)-vWP; float d=length(L); L/=d; vec2 q=vec2(length(cross(R,L).xz),abs(cross(R,L).y)); float hz=acos(clamp(dot(normalize(R.xz),normalize(L.xz)),-1.,1.)), vt=asin(clamp(R.y,-1.,1.))-asin(clamp(L.y,-1.,1.)); radiance+=vec3(1.,.93,.82)*7.*exp(-hz*hz/.10-vt*vt/.30)*(.35+1.3*smoothstep(.004,.03,dot(diffuseColor.rgb,vec3(.33)))); }`;
 // outdoors: the street side and the wall behind the pool get more light back from the ground than was baked
-const SIDES = 'lmE*=mix(vec3(1.),vec3(1.32,1.24,1.10),smoothstep(.6,.95,-wn.x)); float bn=smoothstep(.6,.95,-wn.z)*smoothstep(-1.,1.,vWP.x)*smoothstep(37.,35.,vWP.x)*smoothstep(-10.5,-9.,vWP.z)*step(vWP.z,-8.5); lmE*=mix(vec3(1.),vec3(1.42,1.20,.94),bn);',
+const SIDES =
+    'lmE*=mix(vec3(1.),vec3(1.32,1.24,1.10),smoothstep(.6,.95,-wn.x)); float bn=smoothstep(.6,.95,-wn.z)*smoothstep(-1.,1.,vWP.x)*smoothstep(37.,35.,vWP.x)*smoothstep(-10.5,-9.,vWP.z)*step(vWP.z,-8.5); lmE*=mix(vec3(1.),vec3(1.42,1.20,.94),bn);',
   SHINGLE = 'lmE=mix(vec3(dot(lmE,vec3(.2126,.7152,.0722)))*vec3(1.10,1.,.86),lmE,.32);';
 const BRUSHED = k => `{ float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.); diffuseColor.rgb*=${k}; }`; // pile: pale when looked into, dark at grazing angles
 
@@ -51,10 +52,7 @@ export const surfaces = [
   [{ inside: false }, { code: { outside: SIDES } }],
   [/shingle/, { code: { outside: SHINGLE + SIDES } }],
   ['extwhite', { twoSided: true, leastOutside: 'uD*.30' }], // outer window stiles are hollow boxes: from indoors one looks into their open back
-  [
-    'plaster',
-    { code: { color: '{ float wd=max(-1.28-vWP.y,0.)*4.1+max(-1.04-vWP.y,0.)*.25; diffuseColor.rgb*=exp(-wd*vec3(.80,.150,.105)); }' } },
-  ],
+  ['plaster', { code: { color: '{ float wd=max(-1.28-vWP.y,0.)*4.1+max(-1.04-vWP.y,0.)*.25; diffuseColor.rgb*=exp(-wd*vec3(.80,.150,.105)); }' } }],
   [
     /^(sand|oc_sand|oc_dune)$/,
     {
@@ -80,7 +78,10 @@ export const surfaces = [
   [/porcelain/, { tint: 0.4 }],
   [/^porcelain/, { keep: 0.25 }],
   [/^r7_chen/, { code: { normal: BRUSHED('mix(vec3(.50,.46,.42),vec3(1.75,1.80,1.90),nv*nv)') } }],
-  [/^r7_chen14/, { code: { normal: BRUSHED('mix(vec3(.66,.655,.65),vec3(1.60,1.62,1.68),pow(nv,1.35))*mix(1.16,.56,smoothstep(1.6,5.,length(vViewPosition)))') } }],
+  [
+    /^r7_chen14/,
+    { code: { normal: BRUSHED('mix(vec3(.66,.655,.65),vec3(1.60,1.62,1.68),pow(nv,1.35))*mix(1.16,.56,smoothstep(1.6,5.,length(vViewPosition)))') } },
+  ],
   [{ room: 'SR', name: /^co_(slat|barn)$/ }, { code: { reflect: BULBS } }],
   // great room
   [/gt_cab|gt_slat|gt_reveal|gt_pine/, { tint: 0.4 }],
@@ -109,9 +110,18 @@ export const surfaces = [
   ],
   ['gt_cglass', { mirrors: 0.22 }],
   [{ room: 'GT', name: /^(lvp|ba_tile|marbletile|ba_hex)$/ }, { wideGlare: true }],
-  [{ room: 'GT', name: /^ceil|wall|shiplap/ }, { tint: 0.3, code: { wall: FAR_WALLS.GT } }],
-  [{ room: 'GT', name: 'ceil' }, { least: 0.24, curve: [0.72, 1.6, 0.24, 0.62, 0.77] }],
-  [{ room: 'GT', name: /wall|shiplap/ }, { curve: [0.8, 1.6, 0.28, 0.61, 0.83], sun: 'mix(uSunIn,1.,.92)*vec3(.72,.64,.54)' }],
+  [
+    { room: 'GT', name: /^ceil|wall|shiplap/ },
+    { tint: 0.3, code: { wall: FAR_WALLS.GT } },
+  ],
+  [
+    { room: 'GT', name: 'ceil' },
+    { least: 0.24, curve: [0.72, 1.6, 0.24, 0.62, 0.77] },
+  ],
+  [
+    { room: 'GT', name: /wall|shiplap/ },
+    { curve: [0.8, 1.6, 0.28, 0.61, 0.83], sun: 'mix(uSunIn,1.,.92)*vec3(.72,.64,.54)' },
+  ],
   // bright haze of daylight in the panes
   [
     { room: 'GT', name: 'glass' },
@@ -127,7 +137,10 @@ export const surfaces = [
   // other rooms
   [{ room: 'TH', name: /^ceil|wall|shiplap/ }, { tint: 0.2 }],
   [{ room: 'TH', name: WHITE }, { tint: 0.2 }],
-  [{ room: 'TH', name: /wall|shiplap/ }, { lamps: true, code: { wall: FAR_WALLS.TH } }],
+  [
+    { room: 'TH', name: /wall|shiplap/ },
+    { lamps: true, code: { wall: FAR_WALLS.TH } },
+  ],
   [{ room: 'GS', name: /wall|shiplap/ }, { code: { wall: FAR_WALLS.GS } }],
   [{ room: 'GS', name: 'trim' }, { sun: null }],
   [{ room: 'S3' }, { fill: 0.2 }],

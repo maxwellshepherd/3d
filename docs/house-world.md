@@ -1,6 +1,6 @@
 # HouseWorld: a house matched to photographs
 
-`HouseWorld` is the standard world for a house that should look like its photos. Carolina Surf (60 rooms) is made with it. Its folder holds only settings and data: `model.js`, `lighting.js` (times of day), `surfaces.js` (corrections), `coast.js` (surroundings), `sound.js`.
+`HouseWorld` is the standard world for a house that should look like its photos. Carolina Surf (60 rooms) is made with it. `models/hut` is the smallest one: one room, made with the kit, to copy from. The folder of Carolina Surf holds only settings and data: `model.js`, `lighting.js` (times of day), `surfaces.js` (corrections), `coast.js` (surroundings), `sound.js`.
 
 ## Which world
 
@@ -14,7 +14,7 @@
 | Sun | one | one place seen from indoors, another outdoors, cross-fading |
 | Before / after, plants near and far | yes | no |
 
-Start with `RoomsWorld` when there are no photos to match. Moving later costs a new `pack`, not new shapes: `python3 -m kit pack models/<id> --world house`.
+Start with `RoomsWorld` when there are no photos to match. The two were not merged: their light maps hold different things, and a house tuned to photos in one looks different in the other. Everything else (rooms, doors, mirrors, page, tour, sound, tests) is the same code. Moving later costs a new `pack`, not new shapes: `python3 -m kit pack models/<id> --world house`.
 
 ## model.js
 
@@ -22,37 +22,25 @@ Everything from [model-settings.md](model-settings.md) that is about the page, t
 
 ```js
 import { HouseWorld } from '../../engine/worlds/house.js';
+import { PHOTO_TIMES, PHOTO_LOOKS, PHOTO_QUALITY } from '../../engine/light/presets.js';
+import { merge } from '../../engine/core/util.js';
 import { land, ground, treeline, far } from '../../engine/scenery/coast.js';
 
+const SUN = [150, 48]; // the sun of the bake
 export default {
   id: 'cottage',
   World: HouseWorld,
   assets: new URL('./assets/', import.meta.url).href,
-  times: {
-    day: {
-      label: 'Day', sky: [1, 0, 0], sun: [1, 0.94, 0.84], sunI: 4.2, sunAt: { in: [150, 48], out: [150, 48] }, pane: [2.6, 2.9, 3.2],
-      room: { T: 0.7, lamp: 0.3, wb: 0.45, sunIn: 2.2, seen: 0.4, blind: 0.13 }, contrast: { '*': [0.2, 1, 0.3] },
-      dOut: [1, 1, 1], nOut: 0.25, veg: 1.7, exp: [1, 1.05], haze: [0.4, 0.5, 0.66], fog: 6e-4, amb: [0.36, 0.42, 0.52],
-    },
-    night: {
-      label: 'Night', sky: [0, 0, 1], sun: [0.55, 0.68, 1], sunI: 0.05, glow: 0.7,
-      room: { T: 0.4, lamp: 0.97, wb: 0.5, sunIn: 1, seen: 1, blind: 0.002 },
-      dOut: [0.02, 0.026, 0.04], nOut: 6, veg: 0.25, exp: [1, 1.7], haze: [0.014, 0.018, 0.028], fog: 1.2e-3, amb: [0.01, 0.013, 0.02],
-    },
-  },
-  looks: { natural: { film: 0.85, mood: 0.6, contrast: 1.1 } },
-  quality: {
-    low: { shadow: 2048, ratio: 1.5, msaa: 4, bloom: false, mirror: 256, planar: 0, probe: 256, aniso: 4, fullLight: 'm', fullTex: false },
-    medium: { shadow: 4096, ratio: 1.25, msaa: 4, bloom: true, mirror: 512, planar: 0.4, ao: 0.5, probe: 256, aniso: 8, fullLight: true, fullTex: false },
-    high: { shadow: 8192, ratio: 2, msaa: 4, bloom: true, mirror: 1024, planar: 0.5, ao: 0.5, probe: 512, aniso: 16, fullLight: true, fullTex: true },
-  },
+  times: merge(PHOTO_TIMES, { day: { sunAt: { in: SUN, out: SUN } } }), // day, sunset, night
+  looks: PHOTO_LOOKS,
+  quality: PHOTO_QUALITY,
   light: {
     surfaces: [
-      ['plaster', { is: 'wall' }],                           // the engine knows names with "wall", others are told
-      ['oak_floor', { is: 'floor' }],                        // mirrors windows and furniture
+      ['plaster', { is: 'wall' }], // the engine knows names with "wall", others are told
+      ['oak_floor', { is: 'floor' }], // mirrors windows and furniture
       ['worktop', { is: 'polished' }],
-      [/^pl_(?!lawn|field|bark)/, { is: 'plant' }],          // leaves made by the kit
-      [{ room: 'hall', name: 'plaster' }, { fill: 0.2 }],    // more daylight straight from the panes
+      [/^pl_(?!lawn|field|bark)/, { is: 'plant' }], // leaves made by the kit
+      [{ room: 'hall', name: 'plaster' }, { fill: 0.2 }], // more daylight straight from the panes
     ],
     shadow: { box: [-12, 12, -1, 8, -10, 10], center: [0, 3, 0], distance: 120, back: 45 },
   },
@@ -61,11 +49,30 @@ export default {
     for (let i = 0; i < 4; i++) treeline(world, [[-420, 16, 5, 0x3c4a34, i + 1]]).rotation.y = (i * Math.PI) / 2;
   },
   settings: { orbit: { yaw: 30, pitch: -30, dist: 26, target: [0, 1, 0] }, extent: 60 },
-  page: { modes: [['walk', 'Walk'], ['fly', 'Fly'], ['orbit', 'Dollhouse']], autoDoors: true },
+  page: {
+    modes: [
+      ['walk', 'Walk'],
+      ['fly', 'Fly'],
+      ['orbit', 'Dollhouse'],
+    ],
+    autoDoors: true,
+  },
 };
 ```
 
 The first place is `settings.start`, otherwise the first of `exterior.spawns`. `looks` needs at least one entry. A room without rules is white where the kit's material is white; begin with the rules for walls, ceilings and floors.
+
+Some names mean something else than in a layered world:
+
+| | `RoomsWorld` | `HouseWorld` |
+|---|---|---|
+| kinds of surfaces | `surface()`, traits | `light.surfaces`, rules |
+| brightness of rooms | `room.level`, `room.pull` | `room.T`, `level` |
+| lamps | `lamp`, `lampGain` | `room.lamp`, `nOut` |
+| sun | `sun [azimuth, elevation]`, `sunCol` | `sunAt { in, out }`, `sun` is its colour |
+| `contrast` | none | in `times` per room, in `looks` for all |
+| exposure | one number | `[indoors, outdoors, shaded side]` |
+| shadow box | `settings.shadow` | `light.shadow` |
 
 ### light
 
@@ -162,7 +169,7 @@ assets/
 
 | Key | |
 |---|---|
-| `rooms`, `links`, `doors`, `floors`, `footprints` | as in [format.md](format.md). Room kinds also: bedroom, bunk, laundry, pantry, stair, void. `yaw` of a **seat** is counted from its back: 180 more than there |
+| `rooms`, `links`, `doors`, `floors`, `footprints` | as in [format.md](format.md). Room kinds also: bedroom, bunk, laundry, pantry, stair, void |
 | `seen` | `false`: there is no `seen.bin.gz` |
 | `elevator` | `{ object, x, z, half [x, z], floors [y] }`, or left out |
 | `exterior` | `{ spawns { name: { label, position, yaw, pitch } }, seats }`: places outdoors with the height of the ground |

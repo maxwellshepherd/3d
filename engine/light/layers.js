@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
 import { GLASS_VS, GLASS_FS } from '../shaders/glass.js';
-import { surfaceOf } from './surfaces.js';
+import { surfaceOf, TRAITS } from './surfaces.js';
 import { roomLight, ROOM_VERTEX } from './rooms.js';
+import { swap, sameText } from '../core/shader.js';
+import { unknown } from '../core/settings.js';
 
 /** GLSL of the uneven colour of lawns and undergrowth. tone: second colour, more: further factors */
 const NOISE =
@@ -32,6 +34,7 @@ export const LayeredLight = Base =>
         ].join('|');
       let m = this.mats.get(key);
       if (m) return m;
+      unknown(`surface("${name}")`, S, TRAITS);
       const u = this.u;
       if (D.glass) {
         m = new THREE.ShaderMaterial({
@@ -82,7 +85,7 @@ export const LayeredLight = Base =>
       }
       m = new THREE.MeshStandardMaterial(P);
       m.shadowSide = THREE.DoubleSide;
-      m.userData = { D, state, atlas, room, inst: !!inst };
+      m.userData = { D, state, atlas, room, inst: !!inst, traits: S };
       m.envMap = this._env0;
       const { cloth, veg, sod, body } = S,
         vary = S.vary || '',
@@ -144,17 +147,17 @@ export const LayeredLight = Base =>
           uPxK: (this._pxK ||= { value: 1e-3 }),
           ...in_?.light,
         });
-        s.vertexShader = s.vertexShader
-          .replace(
-            '#include <common>',
-            `#include <common>
-varying vec3 vWP; ${onBlades ? 'varying vec3 vVr; ' + NOISE : ''} uniform float uTime,uState,uH,uFar,uPxK,uVS; uniform vec3 uSunDir; ${lit ? 'attribute vec2 aL; varying vec2 vL;' : ''} ${inst ? 'attribute vec4 iB,iA,iN; attribute vec3 iX; varying vec3 vI,vT;' : ''} ${cable ? 'varying float vCov;' : ''}${in_?.pair ? ROOM_VERTEX : ''}`
-          )
-          .replace('#include <beginnormal_vertex>', inst?.tuft ? 'vec3 objectNormal=vec3(0.,1.,0.);' : '#include <beginnormal_vertex>')
-          .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n' + (inst ? 'worldPosition.xyz+=uSunDir*min(uH*.17,1.15);' : '')) // grass takes the light of the ground; crowns look a little way out of their own shadow
-          .replace(
-            '#include <project_vertex>',
-            `${inst?.tuft ? '{ float k=uFar*(.50+.48*fract(sin(dot(floor(instanceMatrix[3].xz*50.),vec2(12.9898,78.233)))*43758.5453)); transformed*=1.-smoothstep(k*.80,k,length(instanceMatrix[3].xyz-cameraPosition)); }' : ''} vec4 wp=vec4(transformed,1.);
+        s.vertexShader = swap(
+          s.vertexShader,
+          '#include <common>',
+          `#include <common>
+varying vec3 vWP; ${onBlades ? 'varying vec3 vVr; ' + NOISE : ''} uniform float uTime,uState,uH,uFar,uPxK,uVS; uniform vec3 uSunDir; ${lit ? 'attribute vec2 aL; varying vec2 vL;' : ''} ${inst ? 'attribute vec4 iB,iA,iN; attribute vec3 iX; varying vec3 vI,vT;' : ''} ${cable ? 'varying float vCov;' : ''}${in_?.pair ? ROOM_VERTEX : ''}`,
+          '#include <beginnormal_vertex>',
+          inst?.tuft ? 'vec3 objectNormal=vec3(0.,1.,0.);' : '#include <beginnormal_vertex>',
+          '#include <worldpos_vertex>',
+          '#include <worldpos_vertex>\n' + (inst ? 'worldPosition.xyz+=uSunDir*min(uH*.17,1.15);' : ''), // grass takes the light of the ground; crowns look a little way out of their own shadow
+          '#include <project_vertex>',
+          `${inst?.tuft ? '{ float k=uFar*(.50+.48*fract(sin(dot(floor(instanceMatrix[3].xz*50.),vec2(12.9898,78.233)))*43758.5453)); transformed*=1.-smoothstep(k*.80,k,length(instanceMatrix[3].xyz-cameraPosition)); }' : ''} vec4 wp=vec4(transformed,1.);
 #ifdef USE_INSTANCING
 wp=instanceMatrix*wp;
 #endif
@@ -167,63 +170,64 @@ ${
 }
 ${cable ? 'float dC=length(cameraPosition-wp.xyz), pxw=dC*uPxK, rC=.0024, g=max(pxw*.62-rC,0.); wp.xyz+=normalize(mat3(modelMatrix)*normal)*g; vCov=min(1.,rC/(rC+g));' : ''}
 vWP=wp.xyz; ${onBlades ? `{ vec3 diffuseC=vec3(1.); vec2 q=vWP.xz; ${vary.replace('diffuseColor.rgb', 'diffuseC')}; vVr=diffuseC; }` : ''} ${in_?.pair ? 'vSd=smoothstep(-.35,.35,dot(normal,uAx));' : ''} vec4 mvPosition=viewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`
-          );
-        let f = s.fragmentShader.replace(
+        );
+        let f = swap(
+          s.fragmentShader,
           '#include <common>',
           `#include <common>
 varying vec3 vWP; uniform float uTime,uState,uLampL,uLift,uYard; uniform vec3 uSkyL,uSunL,uR; uniform vec4 uFire[2]; uniform vec3 uSunDir,uSunCol,uVeg; uniform vec4 uVegK; uniform float uDayK; uniform float uSunW[3]; uniform samplerCube tEnvA; ${lit ? 'varying vec2 vL; uniform sampler2D tB0,tB1,tB2' + (two ? ',tA0,tA1,tA2' : '') + ';' : ''} ${inst ? 'varying vec3 vI,vT; uniform vec3 uC0,uC1,uC2;' : ''} ${cable ? 'varying float vCov;' : ''}${in_ ? in_.head : ''} float lmO=1.;`
         );
-        if (inst) f = f.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=vT;');
-        if (foliage)
-          f = f.replace(
-            '#include <map_fragment>',
-            THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, uVegK.z )')
-          );
+        if (inst) f = swap(f, '#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=vT;');
         if (mesh)
-          f = f.replace(
+          f = swap(
+            f,
             '#include <map_fragment>',
             '#include <map_fragment>\n{ float c=abs(dot(normalize(vWP-cameraPosition),normalize(cross(dFdx(vWP),dFdy(vWP))))); diffuseColor.a=1.-pow(1.-diffuseColor.a,1./max(c,.30)); }'
           ); // insect screen: the more slanted the view, the denser the threads
         if (onBlades)
-          f = f
-            .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vVr;')
-            .replace('varying vec3 vWP;', 'varying vec3 vWP,vVr;');
+          f = swap(f, '#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=vVr;', 'varying vec3 vWP;', 'varying vec3 vWP,vVr;');
         else if (vary)
-          f = f
-            .replace(
-              '#include <map_fragment>',
-              '#include <map_fragment>\n{ ' +
-                (ground
-                  ? `diffuseColor.rgb*=1.14*pow(clamp(dot(diffuseColor.rgb/max(diffuse,vec3(.05)),vec3(.3333))/.132,.30,2.5),${S.even || '.95'})${S.blades || ''}; `
-                  : '') +
-                'vec2 q=vWP.xz; ' +
-                vary +
-                '; }'
-            )
-            .replace('float lmO=1.;', 'float lmO=1.; ' + NOISE); // uneven colour of a real lawn, the same on blades and ground
-        if (cable) f = f.replace('#include <opaque_fragment>', 'diffuseColor.a=vCov;\n#include <opaque_fragment>');
+          f = swap(
+            f,
+            '#include <map_fragment>',
+            '#include <map_fragment>\n{ ' +
+              (ground
+                ? `diffuseColor.rgb*=1.14*pow(clamp(dot(diffuseColor.rgb/max(diffuse,vec3(.05)),vec3(.3333))/.132,.30,2.5),${S.even || '.95'})${S.blades || ''}; `
+                : '') +
+              'vec2 q=vWP.xz; ' +
+              vary +
+              '; }',
+            'float lmO=1.;',
+            'float lmO=1.; ' + NOISE
+          ); // uneven colour of a real lawn, the same on blades and ground
+        // last of the three: it takes the place of the include that the others add to
+        if (foliage)
+          f = swap(
+            f,
+            '#include <map_fragment>',
+            swap(THREE.ShaderChunk.map_fragment, 'texture2D( map, vMapUv )', 'texture2D( map, vMapUv, uVegK.z )')
+          );
+        if (cable) f = swap(f, '#include <opaque_fragment>', 'diffuseColor.a=vCov;\n#include <opaque_fragment>');
         if (foliage || (veg && inst))
-          f = f.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+          f = swap(f, '#include <normal_fragment_begin>', swap(THREE.ShaderChunk.normal_fragment_begin, 'gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
         if (matte || inst)
-          f = f.replace(
+          f = swap(
+            f,
             '#include <lights_physical_fragment>',
             `#include <lights_physical_fragment>\nmaterial.specularColor*=${spec}; material.specularColorBlended*=${spec}; material.specularF90=${inst ? '.05' : '.35'};`
           );
-        f = f.replace(
+        f = swap(
+          f,
           '#include <lights_fragment_begin>',
-          THREE.ShaderChunk.lights_fragment_begin
-            .replace(
-              'DirectionalLight directionalLight;',
-              'DirectionalLight directionalLight; float inN; { vec3 sc=abs(vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w*2.-1.); inN=1.-smoothstep(.94,.985,max(sc.x,max(sc.y,sc.z))); }'
-            )
-            .replace(
-              'getDirectionalLightInfo( directionalLight, directLight );',
-              `getDirectionalLightInfo( directionalLight, directLight ); { float sw=uSunW[UNROLLED_LOOP_INDEX]*(UNROLLED_LOOP_INDEX==2?1.-inN:inN)${in_ ? '*uSunIn' : ''}; directLight.color*=sw; directLight.visible=sw>.001; }`
-            )
-            .replace(
-              /(vDirectionalShadowCoord\[ i \] \) : 1\.0;\s*#endif\s*)(RE_Direct\([^;]*;)/,
-              `$1 if(directLight.visible){ ${foliage && veg ? 'directLight.color*=1.3; ' : ''}${foliage ? 'reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*vec3(.86,.86,.44)*saturate(.30-.8*dot(geometryNormal,directLight.direction))*.9*uVegK.w*' + tr + ';' : ''} ${veg ? `{ float bk=saturate(dot(-geometryViewDir,directLight.direction)); reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*vec3(1.25,1.12,.42)*(bk*bk*${foliage ? '1.25' : '1.0'}+bk*bk*bk*bk*${foliage ? '1.7' : '1.8'})*uVegK.w*${tr}; }` : ''} $2 }`
-            )
+          swap(
+            THREE.ShaderChunk.lights_fragment_begin,
+            'DirectionalLight directionalLight;',
+            'DirectionalLight directionalLight; float inN; { vec3 sc=abs(vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w*2.-1.); inN=1.-smoothstep(.94,.985,max(sc.x,max(sc.y,sc.z))); }',
+            'getDirectionalLightInfo( directionalLight, directLight );',
+            `getDirectionalLightInfo( directionalLight, directLight ); { float sw=uSunW[UNROLLED_LOOP_INDEX]*(UNROLLED_LOOP_INDEX==2?1.-inN:inN)${in_ ? '*uSunIn' : ''}; directLight.color*=sw; directLight.visible=sw>.001; }`,
+            /(vDirectionalShadowCoord\[ i \] \) : 1\.0;\s*#endif\s*)(RE_Direct\([^;]*;)/,
+            `$1 if(directLight.visible){ ${foliage && veg ? 'directLight.color*=1.3; ' : ''}${foliage ? 'reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*vec3(.86,.86,.44)*saturate(.30-.8*dot(geometryNormal,directLight.direction))*.9*uVegK.w*' + tr + ';' : ''} ${veg ? `{ float bk=saturate(dot(-geometryViewDir,directLight.direction)); reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*vec3(1.25,1.12,.42)*(bk*bk*${foliage ? '1.25' : '1.0'}+bk*bk*bk*bk*${foliage ? '1.7' : '1.8'})*uVegK.w*${tr}; }` : ''} $2 }`
+          )
         );
         // 1. the baked layers e0 (sky), e1 (sun), e2 (lamps)
         const baked = lit
@@ -268,11 +272,17 @@ ${cloth && !in_ ? 'lmE+=uSunCol*vec3(.90,.97,1.08)*.30*max(-dot(wN,uSunDir),0.);
      : `{ vec3 rv=reflect(-geometryViewDir,geometryNormal); rv=normalize(mix(rv,geometryNormal,pow4(material.roughness))); rv=inverseTransformDirection(rv,viewMatrix); float lo=roughnessToMip(material.roughness); vec3 a=vec3(0.),b=vec3(0.); if(uState<1.) b=textureLod(envMap,envMapRotation*rv,lo).rgb; if(uState>0.) a=textureLod(tEnvA,envMapRotation*rv,lo).rgb; radiance+=mix(b,a,uState)*${inst ? '.22*' : ''}${metal ? 'mix(lmO,1.,.45)' : 'lmO'}; }`
  }
 #endif`;
-        f = f
-          .replace('#include <lights_fragment_maps>', light)
-          .replace('#include <opaque_fragment>', 'if(!(dot(outgoingLight,vec3(1.))<1e4)) outgoingLight=vec3(0.);\n#include <opaque_fragment>')
-          .replace('#include <fog_fragment>', S.fog || '#include <fog_fragment>');
+        f = swap(
+          f,
+          '#include <lights_fragment_maps>',
+          light,
+          '#include <opaque_fragment>',
+          'if(!(dot(outgoingLight,vec3(1.))<1e4)) outgoingLight=vec3(0.);\n#include <opaque_fragment>',
+          '#include <fog_fragment>',
+          S.fog || '#include <fog_fragment>'
+        );
         s.fragmentShader = f;
+        sameText(pk, s);
       };
       // everything the shader text depends on, so that two different texts never share a program
       const pk = 'L' + hash(JSON.stringify([S, lit, two, inst ? (inst.tuft ? 't' : 'i') : 0, foliage, matte, metal, in_?.key || 0]));
@@ -294,18 +304,17 @@ ${cloth && !in_ ? 'lmE+=uSunCol*vec3(.90,.97,1.08)*.30*max(-dot(wN,uSunDir),0.);
               Object.assign(s.uniforms, { uSunW: u.uSunW, uSkyL: u.uSkyL, uSunL: u.uSunL });
               s.fragmentShader =
                 'uniform float uSunW[3]; uniform vec3 uSkyL,uSunL;\n' +
-                s.fragmentShader
-                  .replace(
-                    '#include <lights_fragment_begin>',
-                    THREE.ShaderChunk.lights_fragment_begin.replace(
-                      'getDirectionalLightInfo( directionalLight, directLight );',
-                      'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=UNROLLED_LOOP_INDEX==2?0.:uSunW[UNROLLED_LOOP_INDEX];'
-                    )
-                  )
-                  .replace(
-                    '#include <lights_fragment_end>',
-                    '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSkyL*.32+uSunL*.10);'
-                  );
+                swap(
+                  s.fragmentShader,
+                  '#include <lights_fragment_begin>',
+                  swap(
+                    THREE.ShaderChunk.lights_fragment_begin,
+                    'getDirectionalLightInfo( directionalLight, directLight );',
+                    'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=UNROLLED_LOOP_INDEX==2?0.:uSunW[UNROLLED_LOOP_INDEX];'
+                  ),
+                  '#include <lights_fragment_end>',
+                  '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSkyL*.32+uSunL*.10);'
+                );
             };
             t.needsUpdate = true;
           }

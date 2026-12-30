@@ -56,7 +56,7 @@ export const TUNE = {
 };
 /**
  * The usual soundscape: wind, insects at night, water at the shore when there is one, a gull now and then by day, hot tub, fires, quiet air in rooms.
- * soundscape({ tune: {...}, water: true, birds: true }) for other levels; a model can also bring its own function (models/carolina-surf/sound.js).
+ * soundscape({ tune: {...}, water: false, birds: false }) for other levels; a model can also bring its own function (models/carolina-surf/sound.js).
  */
 export const soundscape =
   ({ tune = {}, water = true, birds = true } = {}) =>
@@ -67,6 +67,7 @@ export const soundscape =
       size = o => o.box.min.distanceTo(o.box.max),
       big = world.find({ name: /tub/i }).sort((a, b) => size(b) - size(a))[0],
       tub = big && { x: (big.box.min.x + big.box.max.x) / 2, y: big.box.max.y, z: (big.box.min.z + big.box.max.z) / 2 };
+    const sea = water && world.shoreAt?.(0) != null;
     let gull = rnd(20, 50);
     return {
       tune: T,
@@ -81,7 +82,7 @@ export const soundscape =
         fire: { hz: 5200, make: fireNoise },
         air: { to: 'out', pan: false },
       },
-      first: ['fire', ...(water ? ['sea3'] : []), 'wind', ...(water ? ['sea1'] : []), ...(tub ? ['tub'] : []), ...(world.rooms ? ['air'] : [])],
+      first: ['fire', ...(sea ? ['sea3'] : []), 'wind', ...(sea ? ['sea1'] : []), ...(tub ? ['tub'] : []), ...(world.rooms ? ['air'] : [])],
       orbitGain: 0.6,
       ambience(K, { dt, x, y, z, cos, sin, orbit, room, open }) {
         K.drift(dt, RANGE);
@@ -99,7 +100,7 @@ export const soundscape =
               l = Math.hypot(dx, dz, s.y - y);
             set(n, l > far ? 0 : ((g * 1.5) / (1.5 + l)) * (1 - (l / far) ** 2), l < 0.3 ? 0 : ((dx * cos - dz * sin) / l) * 0.7, 0.25);
           };
-        if (water) {
+        if (sea) {
           const near = 14 / (14 + Math.max(2, world.shoreAt(z) - (orbit ? 0 : x)));
           set('sea3', T.sea * swell.sea3 * (0.35 + near), 0.5 * cos);
           set('sea1', T.sea * swell.sea1 * 1.3 * near, 0.4 * cos);

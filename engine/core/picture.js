@@ -10,7 +10,7 @@ import { Pace } from './pace.js';
 /** What happens to the picture after drawing (contact shadows, glow, tone curve, edges), and how sharp it is: detail rises and falls with the frame rate */
 export const Picture = Base =>
   class extends Base {
-    /** the pass that draws the scene; RoomsWorld leaves out what its table says cannot be seen */
+    /** the pass that draws the scene; HouseWorld leaves out what its table says cannot be seen (features/seen.js) */
     _scenePass() {
       return new RenderPass(this.scene, this.camera);
     }

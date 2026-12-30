@@ -5,6 +5,7 @@ import { attachTour } from './tour.js';
 import { attachAudio } from './audio.js';
 import { garden } from './soundscape.js';
 import { attachRooms } from './rooms.js';
+import { unknown } from '../core/settings.js';
 
 const $ = q => document.querySelector(q),
   $$ = q => [...document.querySelectorAll(q)];
@@ -103,6 +104,9 @@ const PAGE = {
   tip: 'Click to look around, W A S D to walk',
   app: 'the page',
   walkWord: 'movement',
+  tour: false,
+  /** mouse speed [x, y], radians per pixel */ turn: undefined,
+  /** names of the storeys */ floors: ['Ground floor', 'First floor', 'Second floor', 'Third floor'],
   notes: [],
   help: HELP,
 };
@@ -147,6 +151,7 @@ export async function open(model) {
         return null;
       }
     };
+  unknown(`model "${model.id}": page`, model.page, Object.keys(PAGE));
   if (Q.has('noui')) document.head.insertAdjacentHTML('beforeend', '<style>body>*:not(#view){display:none!important}</style>');
   const chosen = Q.get('quality') || get('quality'),
     auto = !model.quality[chosen],
@@ -195,7 +200,8 @@ export async function open(model) {
           : 'This browser has 3D graphics (WebGL 2) turned off or does not support it. Try a current version of Chrome, Edge, Firefox or Safari.';
     throw e;
   }
-  window.house = house;
+  /** for the console, and for tests */ window.world = window.house = house;
+  if (Q.has('inspect')) (await import('./inspect.js')).attachInspector(house);
   window.THREE = THREE;
   const rooms = !!house.rooms && Object.keys(house.rooms).length > 0,
     states = !!P.states && (house.states?.length || 0) > 1;

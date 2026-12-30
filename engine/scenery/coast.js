@@ -46,7 +46,13 @@ export function ocean(world, { shore, level = -2.62 }) {
   og.setIndex(I);
   world.ocean = new THREE.Mesh(
     og,
-    new THREE.ShaderMaterial({ uniforms: world.u, vertexShader: OCEAN_VS(shore), fragmentShader: OCEAN_FS(shore), transparent: true, side: THREE.DoubleSide })
+    new THREE.ShaderMaterial({
+      uniforms: world.u,
+      vertexShader: OCEAN_VS(shore),
+      fragmentShader: OCEAN_FS(shore),
+      transparent: true,
+      side: THREE.DoubleSide,
+    })
   );
   world.ocean.frustumCulled = false;
   world.ocean.renderOrder = 1;
@@ -131,7 +137,18 @@ export function dunes(world, { from = 20, gap = 127, height, grass = [62, 17], c
   }
 }
 /** plain houses with trimmed windows, up and down the coast */
-export function cottages(world, { count = 44, at = 26, gap = 150, ground = -1.6, seed = 7, roofColor = 0x5e5c5b, colors = [0xe9e6de, 0xd9d6cd, 0xb7a58c, 0xa39d94, 0xd9c7a8, 0xa9836a] } = {}) {
+export function cottages(
+  world,
+  {
+    count = 44,
+    at = 26,
+    gap = 150,
+    ground = -1.6,
+    seed = 7,
+    roofColor = 0x5e5c5b,
+    colors = [0xe9e6de, 0xd9d6cd, 0xb7a58c, 0xa39d94, 0xd9c7a8, 0xa9836a],
+  } = {}
+) {
   const N = count,
     wall = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),

@@ -6,14 +6,22 @@ Plain ES modules on three.js, no build step. Units are metres and degrees; +Y is
 
 ```html
 <canvas id="c" style="width:100vw;height:100vh"></canvas>
-<script type="importmap">{"imports":{"three":"../engine/vendor/three/three.module.js","three/addons/":"../engine/vendor/addons/","three-mesh-bvh":"../engine/vendor/three-mesh-bvh.js"}}</script>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../engine/vendor/three/three.module.js",
+      "three/addons/": "../engine/vendor/addons/",
+      "three-mesh-bvh": "../engine/vendor/three-mesh-bvh.js"
+    }
+  }
+</script>
 <script type="module">
-import model from '../models/hammel/model.js';
-import { attachControls } from '../engine/ui/controls.js';
-const world = await model.World.create({ canvas: document.querySelector('#c'), assets: model.assets }, model);
-addEventListener('resize', () => world.resize());
-attachControls(world);
-world.start();
+  import model from '../models/hammel/model.js';
+  import { attachControls } from '../engine/ui/controls.js';
+  const world = await model.World.create({ canvas: document.querySelector('#c'), assets: model.assets }, model);
+  addEventListener('resize', () => world.resize());
+  attachControls(world);
+  world.start();
 </script>
 ```
 
@@ -53,7 +61,7 @@ The full page with bar, panels, tour and sound is one call: `open(model)` from `
 | `onUpdate(fn(dt, t))` | runs every frame; returns a function that removes it |
 | `settle()` | finish everything that is still pending, before taking a still |
 | `detail`, `resize()`, `streamFull()` | what is drawn now; after a change of size; load the full textures in the background |
-| `dispose()` | give the memory back (layered worlds) |
+| `dispose()` | end it and give the memory back |
 
 Also there: `scene`, `camera`, `renderer`, `composer`, `collider` (a mesh with a bounding-volume tree, good for physics), `u` (uniforms shared by all shaders).
 
@@ -61,9 +69,9 @@ Events: `teleport`, `modechange`, `timechange`, `detail`, `lights`, `streaming`,
 
 ### Outdoors: `LayeredWorld`
 
-`setState('before' / 'after', { instant })`, `getState()`, `toggleState()`; `setMover(name, on)` for umbrellas, covers, gates, screens; `setFire(i, on)`; `setLamps(0..1)`; `setCloud(0..1.6)`; `surface(x,y,z)`; `addObject(mesh)` puts your own mesh into the scene in the light of the place and returns a function that removes it.
+`setState('before' / 'after', { instant })`, `getState()`, `toggleState()`; `setMover(name, on)` for umbrellas, covers, gates, screens; `setFire(i, on)`; `setLamps(0..1)`; `setCloud(0..1.6)`; `surface(x,y,z)`, the floor underfoot; `addObject(mesh)` puts your own mesh into the scene in the light of the place and returns a function that removes it.
 
-### Indoors: `RoomsWorld` (has everything above too)
+### Indoors: `RoomsWorld` (has everything above too) and `HouseWorld` (has all of this table, but not the outdoor list)
 
 | Call | Does |
 |---|---|
@@ -92,7 +100,10 @@ Later parts can call earlier ones with `super`. Methods with `_` in front are fo
 
 | Part | Gives | Hooks for others |
 |---|---|---|
-| `core/world.js` | renderer, camera, visitor, loop | `_load()`, `_tick(dt)` |
+| `core/world.js` | renderer, camera, visitor, loop, building all shaders in advance | `_load()`, `_tick(dt)` |
+| `core/settings.js` | adds up the `settings` of the classes and of the model; names what nothing reads | `static settings`, `static keys` |
+| `core/shader.js` | `swap(text, find, put, …)`: replaces parts of three.js shaders and stops when one is missing. `sameText(key, shader)`: reports two texts under one program key | |
+| `core/shapes.js` | `colliderMesh`, `joinShapes` | |
 | `core/files.js` | `_fetch`, `_gz`, `_ktx`, sky pictures; each download is tried five times | |
 | `core/move.js` | walking, flying, orbiting, collision | `_blockers(segment, radius)`, `_floor(player, height)`, `_jumped()` |
 | `core/picture.js` | effects, sharpness steps | `_scenePass()`, `_extraEffects(list)`, `_busy()` |
@@ -120,8 +131,9 @@ state dissolve → move → doors → `onUpdate` functions → camera → movers
 1. Put it into `engine/features/<name>.js` when more than one model could use it, or into the model's folder when not.
 2. Nothing about one place belongs into `engine/`: names, coordinates and special cases go into `models/<id>/`.
 3. Compose it: `class MyWorld extends mix(RoomsWorld, Aquarium) {}` and name it as `World` in `model.js`. Try settings and rules first: both big models do without a class of their own.
-4. Everything a surface shader depends on must be in its traits or its `customProgramCacheKey`. Two different texts under one key end up sharing one program, and which of the two wins depends on the loading order.
-5. Run the tests ([testing.md](testing.md)): a change to the engine is a change to every model.
+4. Defaults go into `static settings = { … }` of the class; `this.set` then holds them together with those of the model. A top-level key of `model.js` that only this class reads is listed in `static keys`.
+5. Everything a surface shader depends on must be in its traits or its `customProgramCacheKey`. Two different texts under one key end up sharing one program; the console says so. Change shader texts with `swap`, never with `replace`, which does nothing when three.js has changed.
+6. Run the tests ([testing.md](testing.md)): a change to the engine is a change to every model.
 
 ### Surfaces and traits
 
@@ -136,6 +148,12 @@ surface(name, D, inst) {
 }
 ```
 
+## Finding out what something is
+
+In the browser's console `world` is the running model. With `?inspect` in the address, a click on a surface prints object, room, material, its traits or rules, light map, shader and place; `inspect()` does the same for the middle of the picture. From code: `inspect(world, x, y)` in `engine/ui/inspect.js`. `world.set` shows the settings in force.
+
+Misspelt or outdated names in `model.js` are reported in the console when the model opens.
+
 ## The two ways light is baked
 
 | | Layers (`LayeredWorld`, `RoomsWorld`) | Two maps (`HouseWorld`) |
@@ -146,5 +164,6 @@ surface(name, D, inst) {
 | States before / after | yes | no |
 | Rooms | balanced by a rule with few numbers | a target per room, and rules per material and room |
 | For | most models, gardens, anything with a changing sun | houses that have to match photographs |
+| Smallest example | `models/starter` | `models/hut` |
 
 Both share rooms, doors, elevator, mirrors, dollhouse, page, sound core, tour and touch. More on the second: [house-world.md](house-world.md).

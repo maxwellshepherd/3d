@@ -201,7 +201,7 @@ export const Picking = Base =>
         const s = this.screens.get(o.name);
         if (s) return { action: 'tv', label: s.on ? 'Turn TV off' : 'Turn TV on', run: () => this.setScreen(o.name, !s.on) };
       }
-      if (/switches|sconce|lamp|_can_|fan|sputnik/.test(o.name) && this.rooms[o.room])
+      if (this.set.switches.test(o.name) && this.rooms[o.room])
         return {
           action: 'lights',
           label: (this.lampLevels[o.room]?.value ?? 1) > 0.5 ? 'Lights off' : 'Lights on',
@@ -238,7 +238,7 @@ export const Picking = Base =>
       const p = this.player;
       this.seated = { back: p.pos.clone() };
       p.pos.set(s.position[0], s.position[1] - 0.95, s.position[2]);
-      p.yaw = (s.yaw + 180) * D2R;
+      p.yaw = s.yaw * D2R;
       p.pitch = -0.04;
       p.eyeY = null;
       p.vel.set(0, 0, 0);

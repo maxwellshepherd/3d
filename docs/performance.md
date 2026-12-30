@@ -33,7 +33,7 @@
 ## Measure
 
 ```
-cd test && node bench.mjs hammel          real Chrome, two versions in turn, three rounds
+test/all.sh hammel bench          real Chrome, two versions in turn, three rounds
 ```
 
 It rides the tour and looks at fixed places, and prints average, 95 %, 99 % and the longest picture. Run nothing else on the graphics card meanwhile. One run says little: differences under 5 % are noise.

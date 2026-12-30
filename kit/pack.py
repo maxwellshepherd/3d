@@ -172,7 +172,7 @@ def write(s, have=lambda n: True, light=None):
             pivot = o.M[0][:3, 3]
             d = dict(o.dyn)
             if 'move' in d and 'name' in d:
-                d['move'] = [round(float(x), 4) for x in np.asarray(d['move'], float) / .3048]
+                d['move'] = [round(float(x), 4) for x in np.asarray(d['move'], float)]
             else:
                 d.pop('move', None)                      # doors: see `doors`
             q['dyn'], q['at'] = d, np.round(v3(pivot[None])[0], 4).tolist()

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hut</title>
+<meta name="description" content="One room, the smallest model of its kind. To copy from and to test with.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#23465c">
+<link rel="preload" as="image" href="assets/poster.jpg">
+<link rel="stylesheet" href="../../engine/ui/style.css">
+<script type="importmap">{"imports":{"three":"../../engine/vendor/three/three.module.js","three/addons/":"../../engine/vendor/addons/","three-mesh-bvh":"../../engine/vendor/three-mesh-bvh.js"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the hut"></canvas>
+<section id="intro">
+  <img class="shot" src="assets/poster.jpg" alt="">
+  <div>
+    <h1>Hut</h1>
+    <p>One room, a glass door, a window</p>
+    <div id="prog"><i></i></div>
+    <p id="msg" role="status"></p>
+  </div>
+</section>
+<script type="module">
+import { open } from '../../engine/ui/page.js';
+import model from './model.js';
+open(model);
+</script>
+</body>
+</html>

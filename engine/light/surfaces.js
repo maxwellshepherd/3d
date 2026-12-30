@@ -29,4 +29,8 @@ const KIND = {
   meadow: { veg: true, sod: true, vary: lawnColour({ wild: true }) },
   ground: { sod: true, vary: lawnColour() },
 };
+/** everything a surface function may return; the last three are for rooms (rooms.js) */
+export const TRAITS = 'cloth veg body vary sink mesh cable through sod even blades leafLight lamp light tint lift fog floorMirror colour shine'.split(
+  ' '
+);
 export const surfaceOf = (name, D) => KIND[D.kind] || {};

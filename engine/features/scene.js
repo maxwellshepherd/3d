@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { V3, clamp, nap } from '../core/util.js';
-import { MeshBVH } from 'three-mesh-bvh';
+import { colliderMesh, joinShapes } from '../core/shapes.js';
 import { SI, SOURCES } from './states.js';
 
 /** Reads scene.json + scene.bin (docs/format.md): geometry in buckets of one material, objects, colliders, light of the plants */
@@ -111,8 +111,8 @@ export const Scene = Base =>
           const [a, b] = [S[j], S[j + 1]];
           d[i] = a[0] + (b[0] - a[0]) * clamp((z - a[1]) / (b[1] - a[1]), 0, 1);
         }
-      else d.fill(this.set.water.shore);
-      this._sh = d;
+      else d.fill(this.set.water.shore ?? -1000);
+      this._sh = S || this.set.water.shore !== null ? d : null;
       const t = new THREE.DataTexture(d, 256, 1, THREE.RedFormat, THREE.FloatType);
       t.needsUpdate = true;
       this.renderer.getContext().getExtension('OES_texture_float_linear');
@@ -164,27 +164,7 @@ export const Scene = Base =>
       }
       for (const s in cast) {
         // everything that never moves casts its shadow from one merged mesh per state
-        let nv = 0,
-          ni = 0;
-        for (const g of cast[s]) {
-          nv += g.attributes.position.count;
-          ni += g.index.count;
-        }
-        const P = new Float32Array(nv * 3),
-          I = new Uint32Array(ni);
-        let v = 0,
-          i = 0;
-        for (const g of cast[s]) {
-          P.set(g.attributes.position.array, v * 3);
-          const a = g.index.array;
-          for (let k = 0; k < a.length; k++) I[i + k] = a[k] + v;
-          v += g.attributes.position.count;
-          i += a.length;
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-        g.setIndex(new THREE.BufferAttribute(I, 1));
-        g.computeBoundingSphere();
+        const { geometry: g } = joinShapes(cast[s]);
         const m = new THREE.Mesh(
           g,
           (this._castMat ||= new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false, depthWrite: false }))
@@ -250,12 +230,7 @@ export const Scene = Base =>
       const a = new Int32Array(b),
         p = new Float32Array(a.length);
       for (let i = 0; i < a.length; i++) p[i] = a[i] / 500;
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      g.boundsTree = new MeshBVH(g);
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ wireframe: true, color: 0x33ff88 }));
-      m.name = 'collider';
-      return m;
+      return colliderMesh(p);
     }
     get collider() {
       return (this._k > 0.5 && this.colliders.after) || this.colliders.before;

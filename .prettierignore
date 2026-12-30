@@ -1,0 +1,7 @@
+engine/vendor/
+models/*/assets/
+test/out/
+*.md
+*.html
+*.json
+*.webmanifest

@@ -45,6 +45,7 @@ export default {
   liftRoom: floor => 'ST' + floor,
   settings: {
     start: 'street',
+    switches: /switches|sconce|lamp|_can_|fan|sputnik/,
     orbit: { yaw: 215, pitch: -32, dist: 62, target: [20, 4, -4.6], min: 6, max: 220, top: -0.03 },
     limits: { fall: -12 },
     pictures: { waves: 'waves.jpg' },

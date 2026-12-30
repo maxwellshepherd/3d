@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>bench</title><style>html,body{margin:0;background:#000;overflow:hidden}iframe{width:1920px;height:1080px;border:0;display:block}</style><iframe id="f" allow="autoplay"></iframe>
 <script type="module">
 // Frame times of one version of a model: its own page, untouched, in a frame of 1920x1080, driven from outside. Exactly the same for the old and the new version.
-//   bench.html?page=/ref/hammel/&model=hammel&to=<address for the result>[&info]      started by bench.mjs; without "to" the result is shown on the page
+//   bench.html?page=/ref/hammel/&plan=<bench of the plan as JSON>&to=<address for the result>[&info]      started by bench.mjs; without "to" the result is shown on the page
 // A frame = house.frame(1/60) and then waiting until the graphics card has finished it (readPixels of one pixel): processor and graphics card together, without waiting for the screen.
 const Q = new URLSearchParams(location.search), out = {}, f = document.querySelector('#f'), send = o => Q.get('to') ? fetch(Q.get('to'), { method: 'POST', body: JSON.stringify(o) }) : document.body.insertAdjacentHTML('beforeend', `<pre style="color:#fff">${JSON.stringify(o, null, 1)}</pre>`), nap = ms => new Promise(r => setTimeout(r, ms)), info = Q.has('info');
 addEventListener('unhandledrejection', e => send({ error: String(e.reason?.stack || e.reason) })); addEventListener('error', e => send({ error: e.message }));
-const { BENCH } = await import('./views.mjs'), B = BENCH[Q.get('model')], code = info ? await (await fetch('./inpage.js')).text() : '';
+const B = JSON.parse(Q.get('plan')), code = info ? await (await fetch('./inpage.js')).text() : '';
 const t0 = performance.now(); f.src = `${Q.get('page')}?nointro&noui&mute&quality=${Q.get('quality') || 'high'}`; const w = () => f.contentWindow;
 if (info) { for (;;) { try { if (w().location.pathname === Q.get('page') && w().document.documentElement) break; } catch { /* not there yet */ } await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } w().__T_OPT = { memory: true }; w().eval(code); out.watchedFrom = Math.round(performance.now() - t0); }
 while (w().document?.body?.dataset.ready !== '1' || !w().house) { if (performance.now() - t0 > 240000) throw new Error('never ready'); await nap(10); } out.load = Math.round(performance.now() - t0);

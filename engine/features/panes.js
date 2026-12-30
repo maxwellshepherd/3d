@@ -5,10 +5,9 @@ import { SI } from './states.js';
 /** True mirror image in the group of window panes that fills most of the view; the other panes show the cube pictures */
 export const Panes = Base =>
   class extends Base {
-    /** resolution of the mirror image, share of the picture's. quality.pane; or quality.mirror where that is not the size of wall mirrors in pixels */
+    /** resolution of the mirror image, share of the picture's; without quality.pane there is none */
     get _paneShare() {
-      const { pane, mirror } = this.q;
-      return pane ?? (mirror > 1 ? 0.46 : mirror);
+      return this.q.pane ?? 0;
     }
     /** window panes lying in one plane, for the true mirror image; only near the deck and the garden rooms */
     _panes() {

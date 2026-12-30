@@ -1,6 +1,6 @@
 # model.js
 
-Everything about one model that is not geometry. The file exports one object; `index.html` hands it to `open(model)`. Only `id`, `World`, `assets`, `times`, `looks` and `quality` are required. `models/starter/model.js` is the shortest example, `models/hammel/model.js` a full one.
+Everything about one model that is not geometry. The file exports one object; `index.html` hands it to `open(model)`. Only `id`, `World`, `assets`, `times`, `looks` and `quality` are required. `models/starter/model.js` is the shortest example, `models/hammel/model.js` a full one. A name that nothing reads is reported in the browser's console.
 
 ```js
 export default {
@@ -14,7 +14,15 @@ export default {
 
 ## times
 
-One entry per button. The baked layers are multiplied by these numbers.
+One entry per button. Take the ready set and change what differs; groups are merged, so one number is enough:
+
+```js
+import { TIMES, LOOKS, QUALITY } from '../../engine/light/presets.js';      // for a HouseWorld: PHOTO_TIMES, PHOTO_LOOKS, PHOTO_QUALITY
+import { merge } from '../../engine/core/util.js';
+times: merge(TIMES, { day: { sun: [152, 47] } }),
+```
+
+The baked layers are multiplied by these numbers.
 
 | Key | Meaning |
 |---|---|
@@ -30,11 +38,11 @@ One entry per button. The baked layers are multiplied by these numbers.
 | `cover` | how far the eye opens under a roof (default 1.5) |
 | `room` | overrides for this time, see `settings.room` |
 
-Start from the numbers in `models/starter/model.js`. Change `exp` last.
+Change `exp` last.
 
 ## looks, quality
 
-`looks`: `{ name: { film, contrast, exp, sat } }`. `film` 0..1 mixes in fuller shadows and a softer shoulder.
+`looks`: `{ name: { film, exp, sat } }`. `film` 0..1 mixes in fuller shadows and a softer shoulder.
 
 `quality`: `low`, `medium`, `high`. The page picks one by the device.
 
@@ -45,7 +53,7 @@ Start from the numbers in `models/starter/model.js`. Change `exp` last.
 | `shadow`, `farShadow` | size of the shadow maps |
 | `ao`, `bloom` | contact shadows (share of the resolution), glow |
 | `probe`, `roomProbe` | size of reflection pictures outside and in rooms |
-| `pane` | resolution share of the true mirror image in a window pane (default .46, 0 = off) |
+| `pane` | resolution share of the true mirror image in a window pane (0 or left out = off) |
 | `mirror` | size of wall mirrors in pixels |
 | `planar` | resolution share of the floor mirror; 0 = off |
 | `aniso`, `full`, `lod` | texture sharpness at a slant; load the full textures; distance at which plants get simpler |
@@ -65,10 +73,12 @@ Start from the numbers in `models/starter/model.js`. Change `exp` last.
 | `shadow` | | `near` box with fine shadows (keep it tight round the house), `far` box, `spots` other places that get the fine map while one stands there |
 | `reflect` | | `near`, `far`, `side`: where the pictures for window reflections are taken. `near` belongs in front of the main windows, about 3 m away |
 | `mirror` | | material and radius of panes that can show a true mirror image |
-| `water` | | `material` pattern, `shore`; `still: { color, clear 0..1, ripple }` for ponds and pools instead of a bay |
+| `water` | no sea | `material` pattern, `shore` (default null: no shore, no surf to hear); `still: { color, clear 0..1, ripple }` for ponds and pools instead of a bay |
 | `plants` | | `merge`: plants drawn in one call; `sod`: grass left out beyond 32 m |
 | `extent` | 150 | half the width of the place, for getting ready |
 | `softFlight` | false | flying eases height changes |
+| `switches` | lamps by their usual names | RegExp: objects that switch the lamps of their room when clicked |
+| `probeOutside` | `[0, 3, 20]` | where rooms take the picture of the outdoors from: in front of the house, free of plants |
 
 With rooms:
 
@@ -121,4 +131,4 @@ Room list, room name, plan, elevator and slices appear only in models with rooms
 
 ## Address options
 
-`?view=` or `?room=`, `?pos=x,y,z,yaw,pitch`, `?mode=`, `?time=`, `?look=`, `?quality=`, `?state=after`, `?tour` or `?tour=30`, `?mute`, `?sources` (colours by origin of the data), and for tests and stills `?nointro`, `?noui`, `?nostream`.
+`?view=` or `?room=`, `?pos=x,y,z,yaw,pitch`, `?mode=`, `?time=`, `?look=`, `?quality=`, `?state=after`, `?tour` or `?tour=30`, `?mute`, `?sources` (colours by origin of the data), `?inspect` (a click prints what is there), and for tests and stills `?nointro`, `?noui`, `?nostream`.

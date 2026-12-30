@@ -392,7 +392,6 @@ class Shapes:
 def seat(q, names):
     r = rooms.seat(q)
     r.pop('state', None)
-    r['yaw'] = round((r['yaw'] + 360) % 360 - 180, 1)     # HouseWorld counts it from the back of the seat
     return {**r, 'object': names.of.get(r['object'], r['object'])}
 
 

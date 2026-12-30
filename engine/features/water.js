@@ -26,8 +26,8 @@ export const Water = Base =>
         if (S) m.layers.mask <<= 3; // drawn with the glass: it shows the garden's picture and so cannot be in it
       }
     }
-    /** x of the shore line at a z */
+    /** x of the shore line at a z; null where there is no sea */
     shoreAt(z) {
-      return this._sh[Math.round(clamp((z + 120) / 240, 0, 1) * 255)];
+      return this._sh && this._sh[Math.round(clamp((z + 120) / 240, 0, 1) * 255)];
     }
   };

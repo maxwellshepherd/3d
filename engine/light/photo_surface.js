@@ -7,10 +7,12 @@
  */
 import * as THREE from 'three';
 import * as SH from '../shaders/house.js';
+import { swap } from '../core/shader.js';
 
 const LUM = 'vec3(.2126,.7152,.0722)',
   UP = 'inverseTransformDirection(normalize(vNormal),viewMatrix)',
-  /** sun on pale walls and woodwork keeps its strength and is a little warmer than the light meter says */ WARM = 'mix(uSunIn,1.,.92)*vec3(1.14,1.,.82)';
+  /** sun on pale walls and woodwork keeps its strength and is a little warmer than the light meter says */ WARM =
+    'mix(uSunIn,1.,.92)*vec3(1.14,1.,.82)';
 
 /** groups of properties with a name: { is: 'floor' } */
 export const KINDS = {
@@ -41,13 +43,21 @@ export const SURFACES = [
   [{ kind: /^(bath|closet)$/ }, { small: true }], // lit by lamps only: the warm cast is halved, or grey paint turns beige
   [{ normalMap: /^(peel_n|ceil_n)$/ }, { fade: true }],
 ];
+/** everything a rule may say */
+export const PROPERTIES =
+  'is keep contrast dim least leastMood leastOutside tint curve pale bright sun sunOutside fill shine sheen gloss glint wideGlare mirrors cloth matte worn leaf soft fade sharp twoSided glowMap steady flat caustic lamps code wall ceiling floor blind small'.split(
+    ' '
+  );
 const test = (r, s) => (r instanceof RegExp ? r.test(s ?? '') : r === s);
-const matches = (m, c) => (m instanceof RegExp || typeof m === 'string' ? test(m, c.name) : Object.entries(m).every(([k, v]) => test(v, c[k])));
+/** does the first part of a rule fit a place: { name, room, kind, normalMap, inside } */
+export const matches = (m, c) =>
+  m instanceof RegExp || typeof m === 'string' ? test(m, c.name) : Object.entries(m).every(([k, v]) => test(v, c[k]));
 export function traitsOf(rules, place) {
   const t = { code: {} },
     add = v => {
       for (const k of [v.is || []].flat()) add(KINDS[k]);
-      for (const k in v) if (k === 'code') Object.assign(t.code, v.code);
+      for (const k in v)
+        if (k === 'code') Object.assign(t.code, v.code);
         else if (k !== 'is') t[k] = v[k];
     };
   for (const [m, v] of rules) if (matches(m, place)) add(v);
@@ -56,13 +66,6 @@ export function traitsOf(rules, place) {
 
 /** a number as GLSL */
 const g = n => (typeof n === 'number' ? (/[.e]/.test(n) ? String(n) : n + '.') : n);
-const swap = (s, ...pairs) => {
-  for (let i = 0; i < pairs.length; i += 2) {
-    if (!(pairs[i] instanceof RegExp ? pairs[i].test(s) : s.includes(pairs[i]))) throw new Error('not found in the shader: ' + pairs[i]);
-    s = s.replace(pairs[i], pairs[i + 1]);
-  }
-  return s;
-};
 const memo = new Map(),
   texts = new Map();
 /**
@@ -196,7 +199,12 @@ function write(e) {
   // plaster texture melts away with distance instead of showing its repeat
   if (e.fade && e.bumpy)
     f = after(f, '#include <normal_fragment_maps>', 'normal=normalize(mix(normal,nonPerturbedNormal,smoothstep(2.5,7.,length(vViewPosition))));');
-  if (e.sharp) f = swap(f, '#include <map_fragment>', swap(THREE.ShaderChunk.map_fragment, 'texture2D( map, vMapUv )', `texture2D( map, vMapUv, ${g(-e.sharp)} )`));
+  if (e.sharp)
+    f = swap(
+      f,
+      '#include <map_fragment>',
+      swap(THREE.ShaderChunk.map_fragment, 'texture2D( map, vMapUv )', `texture2D( map, vMapUv, ${g(-e.sharp)} )`)
+    );
   if (e.floor) f = after(f, '#include <roughnessmap_fragment>', 'roughnessFactor=clamp(roughnessFactor*.8,.05,1.);');
   if (e.worn)
     f = after(

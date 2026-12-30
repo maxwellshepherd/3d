@@ -88,7 +88,7 @@ export const Movers = Base =>
           this._foldLight();
         } else if (g.type === 'cover') n.visible = d.part === 'open' ? g.k > 0.5 : g.k <= 0.5;
         else if (d.hinge) n.rotation[d.hinge] = (d.angle || 80) * D2R * e;
-        else if (d.move) n.position.copy(n.userData.home).addScaledVector(V3(d.move[0], d.move[2], -d.move[1]), 0.3048 * e);
+        else if (d.move) n.position.copy(n.userData.home).addScaledVector(V3(d.move[0], d.move[2], -d.move[1]), e);
         else n.visible = e < 0.5;
       }
     }
