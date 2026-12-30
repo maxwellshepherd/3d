@@ -14,7 +14,7 @@ const CASES = [
   [
     'shaders',
     [],
-    `const L=${std},m=L[5],f=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{f(s,r);s.fragmentShader=s.fragmentShader.replace('0.0','0.001');};L[9].roughness+=.001;L[12].map=L[13].map===L[12].map?L[30].map:L[13].map;L[20].customProgramCacheKey=L[40].customProgramCacheKey;house.setLook=(f=>function(n){f.call(this,n);this.u.uFilm.value+=.0001;})(house.setLook);house.u.uFilm.value+=.0001;house.scene.fog.density*=1.0001;`,
+    `const L=${std},m=L[5],f=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{f(s,r);s.fragmentShader=s.fragmentShader.replace('0.0','0.001');};m.customProgramCacheKey=()=>'changed';m.needsUpdate=true;L[9].roughness+=.001;L[12].map=L[13].map===L[12].map?L[30].map:L[13].map;L[20].customProgramCacheKey=L[40].customProgramCacheKey;house.setLook=(f=>function(n){f.call(this,n);this.u.uFilm.value+=.0001;})(house.setLook);house.u.uFilm.value+=.0001;house.scene.fog.density*=1.0001;`,
     [/materials with another shader/, /roughness/, /map/, /uFilm/],
   ],
   [
